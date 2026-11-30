@@ -195,3 +195,10 @@ The patch targets public TorchTitan source. See the [upstream license](https://g
 - Verified four new tests with 729 parameter/order combinations, all six existing scheduler tests, CSV reproduction, command examples, and local documentation links. Results are independent CPU simulations; no GPU measurements.
 - No new release (v0.4.0). Reviewed merged [#6428](https://github.com/pytorch/torchtitan/pull/6428), reverting a KV-offload change that had landed before its vLLM upgrade dependencies. Keep the pinned public release and environment together; this does not affect the standard-library models.
 - Weekly summary (Nov 23–29): published worker-count controls, failed-pull propagation, blocking sync latency, read deadlines, bounded overlap, and split push/pull timelines. The accumulated checks connect resource limits, policy visibility, error propagation, and wait attribution. Next: integrate split publication events with rollout slots before adding resource contention. This run started after midnight Beijing time; the commit uses its actual Nov 29 timestamp.
+
+### 2026-11-30
+
+- No new release (v0.4.0). Reviewed merged [#6373](https://github.com/pytorch/torchtitan/pull/6373), which excludes current and future checkpoint directories from purge selection and retention counting.
+- Added a [checkpoint-retention walkthrough](docs/checkpoint-retention.md) and an executable isolated-method check. It loads only the public parser and purge method at the exact parent/fixed revisions, injects storage/validity fixtures, and verifies four queue-selection results without importing TorchTitan or writing/deleting checkpoint files.
+- Verified that the fixed method keeps `step-2` from being displaced by valid future `step-4`, protects future `tmp_step-6`, and continues ignoring noncanonical `tmp_step-02`. Checked the documented output and local links. This is public-source execution with fake dependencies, not a distributed writer or remote-storage race reproduction.
+- Next: return to integrating split publication events with rollout slots. GPU measurements and full checkpoint-manager integration remain pending.
