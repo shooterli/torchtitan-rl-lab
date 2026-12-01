@@ -8,6 +8,8 @@
 
 用 `python3 simulate_weight_stages.py` 运行 [push/pull 分阶段实验](docs/cpu-weight-stages.md)，在 batch 始终就绪的假设下核对优化器等待、发布等待与完整收尾时间。
 
+用 `python3 simulate_rollout_pipeline.py` 运行 [整合 rollout 槽位的分阶段实验](docs/cpu-rollout-pipeline.md)，同时观察有限生成资源、版本可见性和三类等待。
+
 ## Question
 
 When does overlapping rollout generation with policy updates improve end-to-end throughput, and what policy lag does that overlap introduce?
@@ -202,3 +204,11 @@ The patch targets public TorchTitan source. See the [upstream license](https://g
 - Added a [checkpoint-retention walkthrough](docs/checkpoint-retention.md) and an executable isolated-method check. It loads only the public parser and purge method at the exact parent/fixed revisions, injects storage/validity fixtures, and verifies four queue-selection results without importing TorchTitan or writing/deleting checkpoint files.
 - Verified that the fixed method keeps `step-2` from being displaced by valid future `step-4`, protects future `tmp_step-6`, and continues ignoring noncanonical `tmp_step-02`. Checked the documented output and local links. This is public-source execution with fake dependencies, not a distributed writer or remote-storage race reproduction.
 - Next: return to integrating split publication events with rollout slots. GPU measurements and full checkpoint-manager integration remain pending.
+
+### 2026-12-01
+
+- Integrated split weight publication with finite rollout slots, fixed generator workers, stragglers, and version visibility. Reused the stage planner in both models. Slots release at each group's `pull_end`, and generators see that publication's version rather than the latest optimizer update.
+- Published [18 integrated scenarios](docs/cpu-rollout-pipeline.md), a CSV generator, and a three-group timeline. Under the default ideal-resource assumptions at target 3, split barriers reduce the conservative control from 99 to 76 virtual seconds while maximum policy age rises from 3 to 4. These include a one-second optimizer, unlike the earlier zero-optimizer scheduler.
+- Verified six new tests, including 1,296 invariant combinations and reductions to both earlier models; all ten previous tests passed. Reproduced both stage CSVs and checked documented commands, arithmetic, and internal links. No GPU training or real actor execution.
+- Upstream remains at v0.4.0. Reviewed merged [DistMuon TP storage-to-compute layouts](https://github.com/pytorch/torchtitan/pull/5678) and the [64-GPU Muse Spark recipe](https://github.com/pytorch/torchtitan/pull/5882). These optimizer/layout and scale-recipe changes are separate variables from the pinned RL comparison and do not alter the standard-library model.
+- Next: model shared-resource constraints before treating ideal overlap as a performance prediction. GPU measurements remain pending.

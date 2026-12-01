@@ -77,3 +77,5 @@ python3 -m unittest test_simulate_scheduling test_simulate_weight_stages -v
 新模型的四项测试覆盖手算时间线、729 组参数与顺序组合的闭式结果、依赖和时间记账，以及非法输入；零耗时阶段也参与验证。此前 rollout 模拟的六项测试继续通过。
 
 本实验只研究稳定时长下的控制路径，不输出生成吞吐或策略年龄。下一步可以把 push/pull 事件接回带槽位的 rollout 模拟，再测量生成器看到新版本的时刻；真实运行则需要结合 actor 调度、内存拷贝与网络测量验证。
+
+后续已完成 [带有限槽位与生成 worker 的整合实验](cpu-rollout-pipeline.md)，可同时核对采样版本、batch 等待与分阶段同步。

@@ -17,6 +17,23 @@ class Settings:
     pull_time: int = 2
 
 
+def plan_step(settings: Settings, mode: str, step: int, start: int,
+              previous_push_end: int, previous_pull_end: int) -> dict:
+    """Plan one controller iteration after its batch becomes ready."""
+    compute_end = start + settings.compute_time
+    update_barrier = previous_pull_end if mode == "combined" else previous_push_end
+    optimizer_start = max(compute_end, update_barrier)
+    optimizer_end = optimizer_start + settings.optimizer_time
+    publish_start = max(optimizer_end, previous_pull_end)
+    push_end = publish_start + settings.push_time
+    return dict(step=step, compute_start=start, compute_end=compute_end,
+                optimizer_start=optimizer_start, optimizer_end=optimizer_end,
+                publish_start=publish_start, push_end=push_end,
+                pull_end=push_end + settings.pull_time,
+                optimizer_wait=optimizer_start - compute_end,
+                publish_wait=publish_start - optimizer_end)
+
+
 def simulate(settings: Settings, mode: str) -> dict:
     if mode not in MODES:
         raise ValueError(f"unknown mode: {mode}")
@@ -26,20 +43,10 @@ def simulate(settings: Settings, mode: str) -> dict:
     start = previous_push_end = previous_pull_end = 0
     trace = []
     for step in range(1, settings.steps + 1):
-        compute_end = start + settings.compute_time
-        update_barrier = previous_pull_end if mode == "combined" else previous_push_end
-        optimizer_start = max(compute_end, update_barrier)
-        optimizer_end = optimizer_start + settings.optimizer_time
-        publish_start = max(optimizer_end, previous_pull_end)
-        push_end = publish_start + settings.push_time
-        pull_end = push_end + settings.pull_time
-        trace.append(dict(step=step, compute_start=start, compute_end=compute_end,
-                          optimizer_start=optimizer_start, optimizer_end=optimizer_end,
-                          publish_start=publish_start, push_end=push_end, pull_end=pull_end,
-                          optimizer_wait=optimizer_start - compute_end,
-                          publish_wait=publish_start - optimizer_end))
-        previous_push_end, previous_pull_end = push_end, pull_end
-        start = push_end if mode == "inline_push" else publish_start
+        row = plan_step(settings, mode, step, start, previous_push_end, previous_pull_end)
+        trace.append(row)
+        previous_push_end, previous_pull_end = row["push_end"], row["pull_end"]
+        start = row["push_end"] if mode == "inline_push" else row["publish_start"]
     return dict(mode=mode, simulated_seconds=previous_pull_end,
                 optimizer_wait_seconds=sum(row["optimizer_wait"] for row in trace),
                 publish_wait_seconds=sum(row["publish_wait"] for row in trace),
