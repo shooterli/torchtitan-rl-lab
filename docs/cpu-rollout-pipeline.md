@@ -76,3 +76,5 @@ python3 -m unittest test_simulate_scheduling test_simulate_weight_stages test_si
 六项新测试核对手算时间线、单槽位闭式结果，以及 1,296 组资源、顺序与时间组合的版本、槽位、worker、依赖和记账。batch 全部预先就绪时，结果退化为前一个分阶段模型加上首次生成时间；优化器为零、采用合并屏障时，又退化为此前的合并同步调度模型。此前十项测试继续通过，分阶段 CSV 的输出保持一致。
 
 生成中的 group 在本模型中始终使用采样版本，计算、push、pull 不争抢带宽，失败与 actor 回复延迟也未建模。程序只使用 Python 标准库，不启动 TorchTitan 或 GPU 训练。下一步应给共享资源加入约束，检验理想重叠收益对带宽竞争有多敏感。
+
+后续已加入 [训练与 push 的资源交叠检查](trainer-resource.md)，先判断已有时间线在独占资源假设下是否可行，再考虑重新调度。

@@ -1,0 +1,10 @@
+mode,target,simulated_seconds,resource_service_seconds,resource_busy_seconds,train_push_overlap_seconds,peak_resource_users,exclusive_resource_lower_bound
+combined,0,178,120,120,0,1,120
+split,0,178,120,120,0,1,120
+inline_push,0,178,120,120,0,1,120
+combined,1,102,120,98,22,2,120
+split,1,102,120,98,22,2,120
+inline_push,1,124,120,120,0,1,120
+combined,3,99,120,97,23,2,120
+split,3,99,120,97,23,2,120
+inline_push,3,122,120,120,0,1,120

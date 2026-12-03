@@ -27,5 +27,6 @@ title: TitanRL 学习手册
 | [后台清理 checkpoint 的步数边界](checkpoint-retention.md) | 恢复训练后，未来目录为何会挤掉历史 checkpoint 或被误删？ |
 | [把分阶段同步接回 rollout 槽位](cpu-rollout-pipeline.md) | 何时释放槽位、何时看到新版本？batch 等待如何与同步等待交织？ |
 | [异步日志的采集窗口与输出时刻](async-metrics.md) | 日志晚一步出现，吞吐应按哪个时刻、哪些 token 计算？ |
+| [理想重叠的资源可行性检查](trainer-resource.md) | 99 秒的时间线为何可能需要 120 秒资源服务？ |
 
 每篇都可以先用纸笔算例，再跳到对应源码。项目仓库提供双组配置、固定生成并发上限的补丁和吞吐分析脚本。目前已有源码核对和合成日志验证，真实 GPU 测量待进行。 [实验代码和运行方法](https://github.com/shooterli/torchtitan-rl-lab#smoke-test)

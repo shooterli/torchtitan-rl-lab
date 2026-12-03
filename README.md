@@ -219,3 +219,11 @@ The patch targets public TorchTitan source. See the [upstream license](https://g
 - Verified the public call paths and confirmed that the same revision's RL trainer still materializes grad-norm and auxiliary-loss scalars. The ordinary Trainer change must not be interpreted as removing TitanRL's host synchronizations.
 - Checked the 4,096-token window example with exact rational arithmetic: 32,000 token/s for the matched window, versus a 20% underestimate or 25% overestimate from mismatched time/count boundaries. Validated local links. These are illustrative calculations and source review, not GPU measurements or upstream test execution.
 - Next: continue shared-resource constraints in the rollout model, keeping metric collection separate from output timing. This delayed run uses its actual Dec 3 commit timestamp; no contribution is backdated.
+
+### 2026-12-03 (regular scheduled run)
+
+- Added an [exclusive trainer-resource audit](docs/trainer-resource.md) over the integrated CPU traces. It measures compute/optimizer versus push overlap without changing schedules, and reports a necessary service-time lower bound under an explicit hypothetical exclusive-resource assumption.
+- Published nine cases: the all-push, target-3 split schedule needs 120 service seconds inside a 99-second ideal run, exposing 23 seconds of overlap. This falsifies that schedule under the exclusive-resource assumption; it is not a measured bandwidth penalty or a rescheduled runtime prediction.
+- Verified three new tests, including interval boundaries, malformed inputs and 54 model settings, plus the 16 prior simulation tests. Reproduced the CSV, checked its article table and local links. All results are CPU calculations; no GPU profiler measurements.
+- No new release (v0.4.0). Reviewed merged [#6511](https://github.com/pytorch/torchtitan/pull/6511), which removes a manual dummy forward duplicated by vLLM 0.34. This engine-version correction does not change the pinned baseline or the standard-library resource audit.
+- Next: implement an explicit contention policy and re-run slot/version events; do not add overlap duration directly to the old makespan.
