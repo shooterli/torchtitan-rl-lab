@@ -212,3 +212,10 @@ The patch targets public TorchTitan source. See the [upstream license](https://g
 - Verified six new tests, including 1,296 invariant combinations and reductions to both earlier models; all ten previous tests passed. Reproduced both stage CSVs and checked documented commands, arithmetic, and internal links. No GPU training or real actor execution.
 - Upstream remains at v0.4.0. Reviewed merged [DistMuon TP storage-to-compute layouts](https://github.com/pytorch/torchtitan/pull/5678) and the [64-GPU Muse Spark recipe](https://github.com/pytorch/torchtitan/pull/5882). These optimizer/layout and scale-recipe changes are separate variables from the pinned RL comparison and do not alter the standard-library model.
 - Next: model shared-resource constraints before treating ideal overlap as a performance prediction. GPU measurements remain pending.
+
+### 2026-12-03 (delayed 2026-12-02 scheduled run)
+
+- Upstream remains at v0.4.0. Reviewed merged [#6132](https://github.com/pytorch/torchtitan/pull/6132), which overlaps ordinary Trainer metric reads with the next step. Published an [async-metrics guide](docs/async-metrics.md), pinned to `9a03490a`, covering snapshots, device-event windows, deferred output, and normal-end flushes.
+- Verified the public call paths and confirmed that the same revision's RL trainer still materializes grad-norm and auxiliary-loss scalars. The ordinary Trainer change must not be interpreted as removing TitanRL's host synchronizations.
+- Checked the 4,096-token window example with exact rational arithmetic: 32,000 token/s for the matched window, versus a 20% underestimate or 25% overestimate from mismatched time/count boundaries. Validated local links. These are illustrative calculations and source review, not GPU measurements or upstream test execution.
+- Next: continue shared-resource constraints in the rollout model, keeping metric collection separate from output timing. This delayed run uses its actual Dec 3 commit timestamp; no contribution is backdated.
