@@ -227,3 +227,11 @@ The patch targets public TorchTitan source. See the [upstream license](https://g
 - Verified three new tests, including interval boundaries, malformed inputs and 54 model settings, plus the 16 prior simulation tests. Reproduced the CSV, checked its article table and local links. All results are CPU calculations; no GPU profiler measurements.
 - No new release (v0.4.0). Reviewed merged [#6511](https://github.com/pytorch/torchtitan/pull/6511), which removes a manual dummy forward duplicated by vLLM 0.34. This engine-version correction does not change the pinned baseline or the standard-library resource audit.
 - Next: implement an explicit contention policy and re-run slot/version events; do not add overlap duration directly to the old makespan.
+
+### 2026-12-04
+
+- Implemented opt-in `--serialize-push` in the integrated rollout model: each scheduled push finishes before another compute starts, while pull can overlap. Recomputed slot releases, batch waits and published versions under this explicit exclusive-resource policy.
+- Published [36 ideal/exclusive scenarios](docs/exclusive-pipeline.md). At target 3, all-push split execution changes from 99 to 122 virtual seconds. With one-second push and two-second pull, removing the same 23 seconds of overlap leaves the total at 76 seconds, showing why overlap cannot simply be added to makespan.
+- Verified three new tests including 108 resource configurations, hand timelines, version visibility, accounting and reductions to inline-push/zero-push controls. All 19 prior tests passed; prior CSVs and new CSV/table outputs reproduced. CPU simulation only; no GPU resource contention was measured.
+- No new release (v0.4.0). Reviewed merged [#6406](https://github.com/pytorch/torchtitan/pull/6406), which replays top-k/top-p kept sets in policy loss. Sampling-distribution changes remain a separate experiment variable from this resource-policy comparison.
+- Next: add a calibrated shared-rate policy before interpreting overlap as hardware performance.
