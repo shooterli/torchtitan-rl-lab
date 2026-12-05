@@ -235,3 +235,10 @@ The patch targets public TorchTitan source. See the [upstream license](https://g
 - Verified three new tests including 108 resource configurations, hand timelines, version visibility, accounting and reductions to inline-push/zero-push controls. All 19 prior tests passed; prior CSVs and new CSV/table outputs reproduced. CPU simulation only; no GPU resource contention was measured.
 - No new release (v0.4.0). Reviewed merged [#6406](https://github.com/pytorch/torchtitan/pull/6406), which replays top-k/top-p kept sets in policy loss. Sampling-distribution changes remain a separate experiment variable from this resource-policy comparison.
 - Next: add a calibrated shared-rate policy before interpreting overlap as hardware performance.
+
+### 2026-12-05
+
+- No new release (v0.4.0). Reviewed merged [DistMuon CPU-offload prefetching #6453](https://github.com/pytorch/torchtitan/pull/6453) at `a6a82b01`. Added a [source walkthrough and staging-slot example](docs/offload-prefetch.md) covering communication lookahead, caller-stream compute, event ordering, host-buffer reuse and retained pinned capacity.
+- Ran an independent standard-library example: four H2D/compute/D2H jobs take 24 virtual seconds with one slot and 15 with two under explicitly independent-engine assumptions. Checked six resource/lifetime cases, the hand timeline, memory arithmetic and documentation links. No upstream optimizer, CUDA stream or hardware benchmark ran locally.
+- Weekly summary (Nov 30–Dec 5): added checkpoint purge checks, integrated rollout/publication events, metric-window guidance, resource overlap audits, exclusive-resource rescheduling and staging lifetime analysis. The work now separates control dependencies, resource feasibility, and buffer reuse. All published changes use their real commit dates, including the delayed Dec 2 run completed Dec 3.
+- Next week: introduce a small shared-rate model with conserved work and buffer lifetime checks; keep hardware calibration and real GPU measurements explicitly pending.
