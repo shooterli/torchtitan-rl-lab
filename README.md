@@ -242,3 +242,11 @@ The patch targets public TorchTitan source. See the [upstream license](https://g
 - Ran an independent standard-library example: four H2D/compute/D2H jobs take 24 virtual seconds with one slot and 15 with two under explicitly independent-engine assumptions. Checked six resource/lifetime cases, the hand timeline, memory arithmetic and documentation links. No upstream optimizer, CUDA stream or hardware benchmark ran locally.
 - Weekly summary (Nov 30–Dec 5): added checkpoint purge checks, integrated rollout/publication events, metric-window guidance, resource overlap audits, exclusive-resource rescheduling and staging lifetime analysis. The work now separates control dependencies, resource feasibility, and buffer reuse. All published changes use their real commit dates, including the delayed Dec 2 run completed Dec 3.
 - Next week: introduce a small shared-rate model with conserved work and buffer lifetime checks; keep hardware calibration and real GPU measurements explicitly pending.
+
+### 2026-12-07
+
+- Added an independent exact-arithmetic processor-sharing model: active jobs split a fixed capacity, and arrival/completion events change their rates. It records per-segment allocations and separates busy service time from elapsed time.
+- Published [nine release/capacity scenarios](docs/shared-rate.md). A six-unit compute released at zero and a two-unit push released at two finish at eight and six respectively under capacity one; service sums to eight exactly. A delayed push also demonstrates idle time versus conserved service.
+- Verified four tests, including 54 work-conservation cases, simultaneous events, zero work, idle periods and rejected inputs. Reproduced the CSV, article table and internal links. This is a standalone CPU model; rollout slots, buffer lifetimes and hardware calibration are not yet integrated.
+- No new release (v0.4.0). Reviewed merged [DistMuon local CUDA Triton kernels #6029](https://github.com/pytorch/torchtitan/pull/6029), which changes local update kernels rather than the modeled resource policy. Keep implementation-specific service demand separate from assumed sharing capacity.
+- Next: feed shared-resource completion events into dependency scheduling and verify slot/version lifetimes; no paid compute or GPU runs started.
