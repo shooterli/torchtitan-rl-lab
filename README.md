@@ -250,3 +250,10 @@ The patch targets public TorchTitan source. See the [upstream license](https://g
 - Verified four tests, including 54 work-conservation cases, simultaneous events, zero work, idle periods and rejected inputs. Reproduced the CSV, article table and internal links. This is a standalone CPU model; rollout slots, buffer lifetimes and hardware calibration are not yet integrated.
 - No new release (v0.4.0). Reviewed merged [DistMuon local CUDA Triton kernels #6029](https://github.com/pytorch/torchtitan/pull/6029), which changes local update kernels rather than the modeled resource policy. Keep implementation-specific service demand separate from assumed sharing capacity.
 - Next: feed shared-resource completion events into dependency scheduling and verify slot/version lifetimes; no paid compute or GPU runs started.
+
+### 2026-12-08
+
+- No new release (v0.4.0). Reviewed merged [batched generator weight reads #6393](https://github.com/pytorch/torchtitan/pull/6393) at `f02b24fc`. Published a [call-boundary guide](docs/batched-weight-read.md) distinguishing API calls, byte ranges, backend grouping and the existing per-rank deadline.
+- Added a five-case isolated execution of the public `read()` method with a fake async transport: unconnected, empty, singleton, multi-range and propagated failure. Confirmed that every nonempty plan uses one batch call, preserves the plan object and forwards the configured timeout. No older-API fallback is present in this final revision.
+- Verified the 260-second byte-derived deadline and an independent 16 MB submission-overhead example with exact arithmetic. Checked documented commands and local links. No real tensor transfer, RDMA, backend grouping, or GPU throughput was tested.
+- Next: keep fixed submission overhead separate from shared-resource service when integrating completion events with rollout dependencies; hardware calibration remains pending.

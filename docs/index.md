@@ -31,5 +31,6 @@ title: TitanRL 学习手册
 | [独占训练器资源后的重新调度](exclusive-pipeline.md) | 禁止计算与 push 交叠后，槽位、等待和总时间如何变化？ |
 | [DistMuon offload 预取与双槽位](offload-prefetch.md) | 传输与计算怎样衔接？一个 staging buffer 何时才能重用？ |
 | [守恒工作量的共享速率模型](shared-rate.md) | 多任务分同一份容量时，完成时刻与服务总量怎样核对？ |
+| [权重读取批处理的调用边界](batched-weight-read.md) | 单次 batch 调用改变了什么？范围、字节量与 deadline 如何保留？ |
 
 每篇都可以先用纸笔算例，再跳到对应源码。项目仓库提供双组配置、固定生成并发上限的补丁和吞吐分析脚本。目前已有源码核对和合成日志验证，真实 GPU 测量待进行。 [实验代码和运行方法](https://github.com/shooterli/torchtitan-rl-lab#smoke-test)

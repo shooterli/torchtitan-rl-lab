@@ -33,3 +33,5 @@ title: 权重读取的超时预算
 这一版本的文档说明，超时之后读取可能仍在进行，作业需要重启。失败生成器可能仍访问训练器的 staging buffer，因此在下一次发布重用缓冲区之前，必须先处理这些仍活跃的读取。排查记录应包含 rank、生成器编号、策略版本、计划读取字节数、配置预算、首次失败日志和最终退出时间。 [Transport 生命周期](https://github.com/pytorch/torchtitan/blob/7ccb1bb845ff5087bdceb1f7a7d238ba911550c9/torchtitan/rl/MODEL_STATE_DICT_TRANSPORT.md) · [路由器中的缓冲区说明](https://github.com/pytorch/torchtitan/blob/7ccb1bb845ff5087bdceb1f7a7d238ba911550c9/torchtitan/rl/routing/inter_generator.py)
 
 以上 deadline 表格已用字节数复算，错误传播顺序来自公开源码。实际 RDMA 延迟、故障恢复和多卡行为待验证。
+
+主分支后续改为 [批量提交权重读取计划](batched-weight-read.md)，仍把按 rank 字节量计算的预算传给 transport；需同时核对新的 API 环境要求。
