@@ -257,3 +257,11 @@ The patch targets public TorchTitan source. See the [upstream license](https://g
 - Added a five-case isolated execution of the public `read()` method with a fake async transport: unconnected, empty, singleton, multi-range and propagated failure. Confirmed that every nonempty plan uses one batch call, preserves the plan object and forwards the configured timeout. No older-API fallback is present in this final revision.
 - Verified the 260-second byte-derived deadline and an independent 16 MB submission-overhead example with exact arithmetic. Checked documented commands and local links. No real tensor transfer, RDMA, backend grouping, or GPU throughput was tested.
 - Next: keep fixed submission overhead separate from shared-resource service when integrating completion events with rollout dependencies; hardware calibration remains pending.
+
+### 2026-12-09
+
+- Extended the exact sharing engine with predecessor dependencies and recorded starts. Completion events now unlock ready successors, including zero-work chains; unknown nodes and cycles are rejected before execution.
+- Added a [fixed-slot dependency example](docs/shared-dependencies.md) and six settings with 16 per-group CSV rows. Three six-unit compute/two-unit copy groups finish in 24 virtual seconds with either one or two slots; equal sharing doubles first-group completion latency from 8 to 16 seconds with two slots. This is a two-stage abstraction, not yet the full rollout/controller integration.
+- Verified three new tests with 243 work/lifetime configurations and the four prior sharing tests; checked exact service conservation, predecessor ordering, slot reuse, the prior CSV, the new table and local links. No hardware or upstream training was run.
+- No new release (v0.4.0). Reviewed merged [block-wise FP8 activation retention #6449](https://github.com/pytorch/torchtitan/pull/6449). Quantization can change storage demand and transfer work, but quantization format and numerical effects are outside today's normalized-capacity experiment.
+- Next: select the shared-resource stages explicitly before adding trainer serialization, publication and policy versions; keep hardware calibration pending.
