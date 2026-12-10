@@ -265,3 +265,10 @@ The patch targets public TorchTitan source. See the [upstream license](https://g
 - Verified three new tests with 243 work/lifetime configurations and the four prior sharing tests; checked exact service conservation, predecessor ordering, slot reuse, the prior CSV, the new table and local links. No hardware or upstream training was run.
 - No new release (v0.4.0). Reviewed merged [block-wise FP8 activation retention #6449](https://github.com/pytorch/torchtitan/pull/6449). Quantization can change storage demand and transfer work, but quantization format and numerical effects are outside today's normalized-capacity experiment.
 - Next: select the shared-resource stages explicitly before adding trainer serialization, publication and policy versions; keep hardware calibration pending.
+
+### 2026-12-10
+
+- No new release (v0.4.0). Reviewed merged [Verifiers session drain #6601](https://github.com/pytorch/torchtitan/pull/6601) at `6c3fecae`. Published a [session-lifetime guide](docs/session-drain.md) distinguishing agent deadline, in-flight generation completion and routing release.
+- Executed the pinned public `end_session` method with controlled in-memory asyncio tasks: checked idle/missing sessions, immediate state removal, partial drain and full drain. Verified original metadata identity and cleaned up all tasks. HTTP disconnection, real routing release, remote abort and GPU generation were not exercised.
+- Ran the check with asyncio debug and warnings treated as errors; checked the illustrative max-versus-sum drain calculation and local links.
+- Next: use actual task-completion dependencies for resource release when specifying the full shared-resource rollout model; hardware calibration remains pending.
