@@ -65,6 +65,8 @@ The script expects one generator log per arm, as in the smoke recipe, and report
 
 ### Hold the generator sequence cap fixed
 
+Version note: upstream `21cc274d` adds native `config.generator.max_num_seqs`. The recipes and patch below still target v0.4.0; see the [native-cap migration guide](docs/native-generator-cap.md) before moving to a newer baseline.
+
 Apply the local patch from the pinned TorchTitan checkout. The patch adds an optional cap before the controller hands the value to the generator, so the scheduler and CUDA graph configuration receive the same value. The fixed-cap recipes use 128 in both arms, matching the stock asynchronous setting.
 
 ```bash
@@ -272,3 +274,10 @@ The patch targets public TorchTitan source. See the [upstream license](https://g
 - Executed the pinned public `end_session` method with controlled in-memory asyncio tasks: checked idle/missing sessions, immediate state removal, partial drain and full drain. Verified original metadata identity and cleaned up all tasks. HTTP disconnection, real routing release, remote abort and GPU generation were not exercised.
 - Ran the check with asyncio debug and warnings treated as errors; checked the illustrative max-versus-sum drain calculation and local links.
 - Next: use actual task-completion dependencies for resource release when specifying the full shared-resource rollout model; hardware calibration remains pending.
+
+### 2026-12-11
+
+- No new release (v0.4.0). Reviewed merged [native generator cap #6332](https://github.com/pytorch/torchtitan/pull/6332) at `21cc274d`, directly addressing the sequence-cap confound in this project's first experiment.
+- Published a [versioned migration guide](docs/native-generator-cap.md). New code uses `generator.max_num_seqs`, whereas our v0.4.0 patch uses Controller's `generator_max_num_seqs`; retained the pinned recipes/patch rather than implying that the whole recipe already works on main.
+- Executed the exact public cap resolver with minimal objects: 11 accepted cases and two range rejections, including fixed 128 across differing rollout averages and a valid non-power-of-two override. Rechecked the 72/9 GiB illustrative KV budgets and internal links. No generator, graph capture or GPU training ran.
+- Next: validate the native field in a separately versioned recipe and compare resolved configs before any new performance run; continue sharing/control dependencies independently.

@@ -34,5 +34,6 @@ title: TitanRL 学习手册
 | [权重读取批处理的调用边界](batched-weight-read.md) | 单次 batch 调用改变了什么？范围、字节量与 deadline 如何保留？ |
 | [共享完成事件与槽位复用](shared-dependencies.md) | 任务完成时间变化后，后继和同槽位下一组如何被解锁？ |
 | [Agent 超时后的 session 释放](session-drain.md) | 客户端已停止等待，为什么 routing session 仍需等 model call 结束？ |
+| [上游原生生成器并发上限](native-generator-cap.md) | 如何用正式配置替代新版本中的本地 cap 补丁，并保留可比性？ |
 
 每篇都可以先用纸笔算例，再跳到对应源码。项目仓库提供双组配置、固定生成并发上限的补丁和吞吐分析脚本。目前已有源码核对和合成日志验证，真实 GPU 测量待进行。 [实验代码和运行方法](https://github.com/shooterli/torchtitan-rl-lab#smoke-test)
