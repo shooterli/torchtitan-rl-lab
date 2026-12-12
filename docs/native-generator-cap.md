@@ -55,3 +55,5 @@ python3 check_generator_cap.py
 若 raw GitHub 下载不可用，可用 `--source-file` 指定已固定在 `21cc274d` 的公开 checkout 中的 `torchtitan/rl/generator/generator.py`。本次验证通过 GitHub Contents API 获取同一固定提交的文件、核对 blob 哈希后使用此入口执行；未读取其他项目的源文件。
 
 目前保留 v0.4.0 recipe 与补丁以便复现历史实验。后续在独立的新版本对照中使用原生字段，保存解析配置和 generator 启动日志，再验证实际 `max_num_seqs`、CUDA graph 行为、显存和吞吐。今天完成的是源码与配置边界核对，尚无新版训练实测。
+
+固定 cap 后，还需核对 [KV page size、batch-invariant 模式与引擎默认值](kv-page-rule.md)，避免继续混入 attention 路径和分配粒度的变化。

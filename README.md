@@ -281,3 +281,10 @@ The patch targets public TorchTitan source. See the [upstream license](https://g
 - Published a [versioned migration guide](docs/native-generator-cap.md). New code uses `generator.max_num_seqs`, whereas our v0.4.0 patch uses Controller's `generator_max_num_seqs`; retained the pinned recipes/patch rather than implying that the whole recipe already works on main.
 - Executed the exact public cap resolver with minimal objects: 11 accepted cases and two range rejections, including fixed 128 across differing rollout averages and a valid non-power-of-two override. Rechecked the 72/9 GiB illustrative KV budgets and internal links. No generator, graph capture or GPU training ran.
 - Next: validate the native field in a separately versioned recipe and compare resolved configs before any new performance run; continue sharing/control dependencies independently.
+
+### 2026-12-12
+
+- No new release (v0.4.0). Reviewed merged [shared KV page rule #6693](https://github.com/pytorch/torchtitan/pull/6693) at `cdc707a8`. Added a [page-size comparison guide](docs/kv-page-rule.md), separating the shared selector's None from each engine's fallback and explaining why a fixed sequence cap alone is insufficient for a controlled comparison.
+- Executed the public selector with injected capabilities across 14 cases, using a Git-blob-verified source from the pinned Contents API. Checked page-allocation and snapshot-tail arithmetic and local links. No real device capability, backend compatibility, allocation, kernel numerics or GPU performance was tested.
+- Weekly summary (Dec 7–12): published exact sharing rates, batched-read boundaries, dependency-driven slot reuse, session drain checks, native-cap migration and KV-page rules. The week's reusable checks separate resource service, lifetime completion and engine configuration from real GPU evidence.
+- Next week: produce a bounded, separately versioned experiment manifest comparing native-cap and page settings, while continuing shared/control dependency integration. Hardware calibration and GPU measurements remain pending.
