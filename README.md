@@ -10,6 +10,8 @@
 
 用 `python3 simulate_rollout_pipeline.py` 运行 [整合 rollout 槽位的分阶段实验](docs/cpu-rollout-pipeline.md)，同时观察有限生成资源、版本可见性和三类等待。
 
+用 `python3 validate_native_cap_plan.py` 检查 [新版 native-cap 双组实验设计](docs/native-cap-plan.md)，固定共同版本、生成器上限和页规则，并列出尚缺的启动证据。这是设计清单，不是新版训练 recipe。
+
 ## Question
 
 When does overlapping rollout generation with policy updates improve end-to-end throughput, and what policy lag does that overlap introduce?
@@ -288,3 +290,11 @@ The patch targets public TorchTitan source. See the [upstream license](https://g
 - Executed the public selector with injected capabilities across 14 cases, using a Git-blob-verified source from the pinned Contents API. Checked page-allocation and snapshot-tail arithmetic and local links. No real device capability, backend compatibility, allocation, kernel numerics or GPU performance was tested.
 - Weekly summary (Dec 7–12): published exact sharing rates, batched-read boundaries, dependency-driven slot reuse, session drain checks, native-cap migration and KV-page rules. The week's reusable checks separate resource service, lifetime completion and engine configuration from real GPU evidence.
 - Next week: produce a bounded, separately versioned experiment manifest comparing native-cap and page settings, while continuing shared/control dependency integration. Hardware calibration and GPU measurements remain pending.
+
+### 2026-12-14
+
+- Added a [versioned native-cap/page experiment plan](docs/native-cap-plan.md) and a standard-library consistency checker. Confirmed via the upstream compare API that `cdc707a8` contains both the native-cap interface and shared page selector; kept the existing v0.4.0 recipes unchanged.
+- The proposed pair changes rollout target 0 versus 1 while sharing cap 128, token budget 2048, engine and page-rule assumptions. Seven evidence fields remain explicitly unresolved. This is a design-only manifest, not an executable migration, hardware compatibility claim or GPU result.
+- Verified four tests covering arm-specific confounds, cap boundaries, page assumptions, version mismatches and unsupported readiness claims. Re-ran 13 cap and 14 page-selector isolated cases on Git-blob-verified public source at the common manifest revision; checked the documented commands and local links. No engine or GPU initialized.
+- No new release (v0.4.0). Reviewed merged [GraphTrainer optimizer-step tracing #5626](https://github.com/pytorch/torchtitan/pull/5626): joint tracing, capturable optimizer state and checkpoint-staging ordering are separate variables from this RL scheduling design. No automatic recipe switch or reproduction of upstream performance is claimed.
+- Next: resolve model/tokenizer/data revisions and compatible batch/environment settings in a separate new-version recipe before checking actual generator startup and running a controlled GPU comparison. Continue shared-resource/control integration independently.

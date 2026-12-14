@@ -57,3 +57,5 @@ python3 check_generator_cap.py
 目前保留 v0.4.0 recipe 与补丁以便复现历史实验。后续在独立的新版本对照中使用原生字段，保存解析配置和 generator 启动日志，再验证实际 `max_num_seqs`、CUDA graph 行为、显存和吞吐。今天完成的是源码与配置边界核对，尚无新版训练实测。
 
 固定 cap 后，还需核对 [KV page size、batch-invariant 模式与引擎默认值](kv-page-rule.md)，避免继续混入 attention 路径和分配粒度的变化。
+
+下一步的 [双组实验清单](native-cap-plan.md) 将共同版本、cap 与页规则写成可在 CPU 上检查的设计文件，并单列启动前仍缺少的证据。

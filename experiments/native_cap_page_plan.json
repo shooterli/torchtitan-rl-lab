@@ -1,0 +1,30 @@
+{
+  "study": "native-cap-page-rollout",
+  "status": "design_only",
+  "upstream_sha": "cdc707a8032d7aea46b50123c5b7e29fdadc17f1",
+  "common": {
+    "model": "Qwen/Qwen3-0.6B",
+    "dataset": "alphabet_sort",
+    "engine": "vllm",
+    "max_num_batched_tokens": 2048,
+    "generator_max_num_seqs": 128,
+    "generator_cap_field": "generator.max_num_seqs",
+    "flash_impl": "FA4",
+    "planned_device_capability": [10, 0],
+    "batch_invariant": false,
+    "expected_kv_page_tokens": 128
+  },
+  "arms": [
+    {"name": "sync", "target_offpolicy_steps": 0},
+    {"name": "overlap", "target_offpolicy_steps": 1}
+  ],
+  "pending_evidence": {
+    "model_and_tokenizer_revision": null,
+    "dataset_and_seed_manifest": null,
+    "compatible_recipe_and_batch_settings": null,
+    "hardware_topology_and_placement": null,
+    "environment_lock": null,
+    "resolved_configs_and_startup_logs": null,
+    "gpu_measurements": null
+  }
+}
