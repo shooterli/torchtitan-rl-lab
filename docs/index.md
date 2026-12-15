@@ -37,5 +37,6 @@ title: TitanRL 学习手册
 | [上游原生生成器并发上限](native-generator-cap.md) | 如何用正式配置替代新版本中的本地 cap 补丁，并保留可比性？ |
 | [KV 页大小与引擎对照](kv-page-rule.md) | 相同 sequence cap 下，页大小、kernel 与前缀边界还有哪些差异？ |
 | [native cap 与页规则的实验清单](native-cap-plan.md) | 如何在共同版本上固定生成条件，检查双组设计并保留待补证据？ |
+| [Delta pull 的全量回退与读范围](delta-pull-plan.md) | 旧快照何时能用 delta？何时必须读全量，或直接报错？ |
 
 每篇都可以先用纸笔算例，再跳到对应源码。项目仓库提供双组配置、固定生成并发上限的补丁和吞吐分析脚本。目前已有源码核对和合成日志验证，真实 GPU 测量待进行。 [实验代码和运行方法](https://github.com/shooterli/torchtitan-rl-lab#smoke-test)
