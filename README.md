@@ -306,3 +306,11 @@ The patch targets public TorchTitan source. See the [upstream license](https://g
 - Executed the exact public `_GeneratorDelta.plan_pull` method from a Git-blob-verified file using only in-memory fixtures. Eleven scenarios passed, including missed baselines, exact/insufficient capacity, rank-wide fallback, multiple ranks and record-slice contents. Checked the 51-byte payload / 88-byte illustrative header arithmetic and local links.
 - The public method requires Python >=3.10 for strict zip; used an already installed Python 3.11 and added an explicit version diagnostic. No TorchTitan import, codec, real transport, actor, GPU or hardware performance test ran.
 - Next: isolate read/load/write-back ordering and failure propagation before representing delta work in a CPU timeline. New-version recipe/environment evidence and real GPU measurements remain pending.
+
+### 2026-12-16
+
+- Upstream remains at v0.4.0. Reviewed newly merged [GPU direct sync #6237](https://github.com/pytorch/torchtitan/pull/6237) and [bounded reader #6656](https://github.com/pytorch/torchtitan/pull/6656). Pinned today's guide to `d51aa52c`; the actual field is configurable `gpu_staging_nbytes` (default 1 GiB), rather than the constant named in the PR description.
+- Added a [gpu_fetch chunk-planning guide](docs/gpu-fetch-chunks.md) and a standard-library check that loads only the public constructor, two record types and alignment constant from a Git-blob-verified file. Eight named scenarios and 600 coverage/bounds/alignment combinations passed.
+- Verified the cross-group 32/144/16-byte example with 64-byte buffers, whole-row splits and the 22-byte extent of an alignment example. Distinguish record payload, buffer extent, staging memory and total GPU use; no throughput or allocator peak is inferred from these calculations.
+- This is CPU execution of planning logic plus source review. No Torch, tensor copy, transport, CUDA event, actor or GPU benchmark ran; existing baseline recipes were not migrated.
+- Next: check buffer reuse and failed-load lifetimes before linking the direct-read and delta read/load/write-back paths. Hardware calibration and real GPU measurements remain pending.
