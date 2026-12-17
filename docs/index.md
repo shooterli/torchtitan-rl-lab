@@ -36,5 +36,6 @@ handbook: true
 | [native cap 与页规则的实验清单](native-cap-plan.md) | 如何在共同版本上固定生成条件，检查双组设计并保留待补证据？ |
 | [Delta pull 的全量回退与读范围](delta-pull-plan.md) | 旧快照何时能用 delta？何时必须读全量，或直接报错？ |
 | [gpu_fetch 的有界分块](gpu-fetch-chunks.md) | 大 load group 如何跨 chunk 读取？对齐、行宽与双 buffer 各约束什么？ |
+| [CPU 权重预取与分片还原](cpu-prefetch-storage.md) | 为什么注册 64 字节却只读 43 字节？按列切分的权重怎样还原？ |
 
 手册以 [TorchTitan v0.4.0](https://github.com/pytorch/torchtitan/blob/v0.4.0/torchtitan/rl/README.md) 为基线，后续改动在各篇中标注版本。现有结果来自源码核对、CPU 模拟和合成日志，GPU 实测待完成。 [实验代码和运行方法](https://github.com/shooterli/torchtitan-rl-lab#smoke-test)

@@ -314,3 +314,10 @@ The patch targets public TorchTitan source. See the [upstream license](https://g
 - Verified the cross-group 32/144/16-byte example with 64-byte buffers, whole-row splits and the 22-byte extent of an alignment example. Distinguish record payload, buffer extent, staging memory and total GPU use; no throughput or allocator peak is inferred from these calculations.
 - This is CPU execution of planning logic plus source review. No Torch, tensor copy, transport, CUDA event, actor or GPU benchmark ran; existing baseline recipes were not migrated.
 - Next: check buffer reuse and failed-load lifetimes before linking the direct-read and delta read/load/write-back paths. Hardware calibration and real GPU measurements remain pending.
+
+### 2026-12-18 (delayed December 17 run, Beijing time)
+
+- Reviewed TorchTitan [shared generator prefetch storage #6535](https://github.com/pytorch/torchtitan/pull/6535) and the separate [weight-load GC change #6588](https://github.com/pytorch/torchtitan/pull/6588). The [CPU prefetch walkthrough](docs/cpu-prefetch-storage.md) pins the first merge at `65e6abf2`. The v0.4.0 baseline recipes remain unchanged.
+- Ran [check_cpu_prefetch.py](check_cpu_prefetch.py) with PyTorch 2.8.0 CPU tensors and a local transport double. For each layout, one 64-byte registration served two 43-byte batches. Row and column shards both reconstructed byte-exact weights. Only the column case required unpacking. All 21 padding bytes stayed intact.
+- Verified storage survived the owning tensor until the last view was dropped in an isolated lifetime test. Checked empty reads, separate-storage rejection and source blob mismatch. No real pinning, network, DTensor, GPU or speed measurement.
+- Next, hold a read open during shutdown and check when registered memory can be released after failure. Keep delta write-back ordering and real hardware calibration separate.
