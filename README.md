@@ -1,6 +1,6 @@
 # TitanRL rollout scheduling study
 
-中文学习资料见 [TitanRL 学习手册](docs/index.md)，涵盖 rollout 调度、策略滞后和吞吐测量。
+[在线阅读 TitanRL 学习手册](https://shooterli.github.io/torchtitan-rl-lab/) · [Markdown 目录](docs/index.md) · [shooterli 的 GitHub 主页](https://github.com/shooterli)
 
 无需 GPU 即可运行 [CPU 调度实验](docs/cpu-scheduling.md)。在仓库根目录执行 `python3 simulate_scheduling.py`，比较慢任务、缓冲深度和策略年龄。
 

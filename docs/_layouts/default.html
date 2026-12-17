@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% seo %}
+  <link rel="stylesheet" href="{{ '/assets/handbook.css' | relative_url }}?v={{ site.github.build_revision }}">
+  <script defer src="{{ '/assets/handbook.js' | relative_url }}?v={{ site.github.build_revision }}"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">跳到正文</a>
+  <header>
+    <nav class="wrap bar" aria-label="主导航">
+      <a class="brand" href="{{ '/' | relative_url }}" aria-label="TitanRL 手册首页">
+        <svg aria-hidden="true" width="34" height="32" viewBox="0 0 34 32" fill="currentColor">
+          <path d="M0 9 17 0l17 9-17 9zM0 16l4.7-2.5L17 20l12.3-6.5L34 16l-17 9zM0 23l4.7-2.5L17 27l12.3-6.5L34 23l-17 9z"/>
+        </svg>TitanRL
+      </a>
+      <a href="{{ '/' | relative_url }}#notes">手册目录</a>
+      <a class="repo" href="https://github.com/shooterli/torchtitan-rl-lab">项目仓库</a>
+      <a class="profile" href="https://github.com/shooterli" aria-label="返回 shooterli 的 GitHub 主页">
+        <svg aria-hidden="true" viewBox="0 0 16 16" width="19" height="19" fill="currentColor"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.39v-1.49c-2.23.49-2.7-.95-2.7-.95-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.89.88 2.35.67.07-.52.28-.87.51-1.07-1.78-.21-3.65-.89-3.65-3.96 0-.88.31-1.6.82-2.16-.08-.2-.35-1.02.08-2.13 0 0 .67-.21 2.2.82A7.7 7.7 0 0 1 8 3.83c.68 0 1.36.09 2 .27 1.53-1.03 2.2-.82 2.2-.82.43 1.11.16 1.93.08 2.13.51.56.82 1.28.82 2.16 0 3.08-1.88 3.75-3.66 3.95.29.25.55.74.55 1.49v2.19c0 .22.14.46.55.39A8 8 0 0 0 8 0Z"/></svg>
+        GitHub 主页<span aria-hidden="true">↗</span>
+      </a>
+    </nav>
+  </header>
+  <main id="main">
+  {% if page.handbook %}
+    <div class="cover">
+      <div class="wrap intro">
+        <div>
+          <h1>{{ page.title | escape }}</h1>
+          <p>从 TorchTitan 源码和可复现的 CPU 实验入手，研究 RL 后训练中的调度、权重同步与策略滞后。</p>
+          <div class="actions">
+            <a class="primary" href="{{ '/rollout-scheduling.html' | relative_url }}">开始阅读 <span aria-hidden="true">→</span></a>
+            <a href="{{ '/cpu-scheduling.html' | relative_url }}">CPU 调度实验 <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <canvas width="1120" height="640" aria-hidden="true"></canvas>
+      </div>
+    </div>
+    <section class="wrap library" id="notes">
+      <div class="tools">
+        <h2>研究笔记 <small id="count" aria-live="polite"></small></h2>
+        <label class="search" hidden>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input type="search" aria-label="搜索笔记标题或问题" placeholder="搜索标题或问题">
+        </label>
+      </div>
+      <div class="shelf">
+        <nav class="topics" aria-label="按主题筛选" hidden></nav>
+        <div class="catalog">
+          <div id="empty" hidden>未找到匹配的笔记。<button type="button">清除筛选</button></div>
+          {{ content }}
+        </div>
+      </div>
+    </section>
+  {% else %}
+    <div class="wrap reading">
+      <article>{{ content }}</article>
+      <aside hidden>
+        <details open>
+          <summary>本页目录</summary>
+          <nav aria-label="本页章节"></nav>
+        </details>
+      </aside>
+    </div>
+  {% endif %}
+  </main>
+  <footer>
+    <div class="wrap">
+      <a href="https://github.com/shooterli">← 返回 @shooterli 的 GitHub 主页</a>
+      <a href="https://github.com/shooterli/torchtitan-rl-lab">项目仓库 ↗</a>
+      <a href="#top">回到顶部 ↑</a>
+    </div>
+  </footer>
+</body>
+</html>

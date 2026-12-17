@@ -1,10 +1,7 @@
 ---
 title: TitanRL 学习手册
+handbook: true
 ---
-
-# TitanRL 学习手册
-
-从一个问题入手。**让生成和训练并行，能省下多少等待时间，又会让训练用到多旧的策略生成的样本？** 手册以 PyTorch TorchTitan v0.4.0 的公开源码为基准，把这两个问题拆成配置、代码和可测量的指标。 [TitanRL 上游文档](https://github.com/pytorch/torchtitan/blob/v0.4.0/torchtitan/rl/README.md)
 
 | 阅读顺序 | 读完能回答的问题 |
 | --- | --- |
@@ -40,4 +37,4 @@ title: TitanRL 学习手册
 | [Delta pull 的全量回退与读范围](delta-pull-plan.md) | 旧快照何时能用 delta？何时必须读全量，或直接报错？ |
 | [gpu_fetch 的有界分块](gpu-fetch-chunks.md) | 大 load group 如何跨 chunk 读取？对齐、行宽与双 buffer 各约束什么？ |
 
-每篇都可以先用纸笔算例，再跳到对应源码。项目仓库提供双组配置、固定生成并发上限的补丁和吞吐分析脚本。目前已有源码核对和合成日志验证，真实 GPU 测量待进行。 [实验代码和运行方法](https://github.com/shooterli/torchtitan-rl-lab#smoke-test)
+手册以 [TorchTitan v0.4.0](https://github.com/pytorch/torchtitan/blob/v0.4.0/torchtitan/rl/README.md) 为基线，后续改动在各篇中标注版本。现有结果来自源码核对、CPU 模拟和合成日志，GPU 实测待完成。 [实验代码和运行方法](https://github.com/shooterli/torchtitan-rl-lab#smoke-test)
