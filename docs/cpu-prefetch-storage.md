@@ -60,4 +60,4 @@ PASS: empty plan and separate-storage rejection. CPU tensors, local transport.
 
 两种分片各自建立连接，每种连接两轮共读 86 B。空计划跳过注册和读取，传入分属两块存储的张量会被拒绝。源码版本不符也会在执行前拒绝。
 
-本地使用 PyTorch 2.8.0 的真实 CPU 张量，用普通内存和本地复制替代锁页分配与网络传输。注册次数来自模拟后端的调用记录。没有运行 DTensor、Mooncake 或 GPU，也没有测量初始化提速和训练吞吐。下一步可用可控的延迟读取检查失败后关闭传输的时序。
+本地使用 PyTorch 2.8.0 的真实 CPU 张量，用普通内存和本地复制替代锁页分配与网络传输。注册次数来自模拟后端的调用记录。没有运行 DTensor、Mooncake 或 GPU，也没有测量初始化提速和训练吞吐。下一篇用可控的延迟写入检查[读取超时后缓冲区何时才能复用](prefetch-drain.md)。

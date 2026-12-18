@@ -321,3 +321,10 @@ The patch targets public TorchTitan source. See the [upstream license](https://g
 - Ran [check_cpu_prefetch.py](check_cpu_prefetch.py) with PyTorch 2.8.0 CPU tensors and a local transport double. For each layout, one 64-byte registration served two 43-byte batches. Row and column shards both reconstructed byte-exact weights. Only the column case required unpacking. All 21 padding bytes stayed intact.
 - Verified storage survived the owning tensor until the last view was dropped in an isolated lifetime test. Checked empty reads, separate-storage rejection and source blob mismatch. No real pinning, network, DTensor, GPU or speed measurement.
 - Next, hold a read open during shutdown and check when registered memory can be released after failure. Keep delta write-back ordering and real hardware calibration separate.
+
+### 2026-12-18 (evening)
+
+- Reviewed [TorchTitan #6873](https://github.com/pytorch/torchtitan/pull/6873). The RL install script now selects vLLM 0.35.0. The prefetch source blob at `9865c30b4c` still matches `65e6abf2`. Kept the v0.4.0 study recipes unchanged.
+- Added a [late-write walkthrough](docs/prefetch-drain.md) and [CPU reproduction](check_prefetch_drain.py). Executed isolated TorchTitan read/close methods and [PyTorch wait_all](https://github.com/pytorch/pytorch/blob/ad511670b9051df70b7dd189d289aecb834ac669/torch/distributed/_transport/_work.py#L233-L273) using real CPU tensors and futures with a simulated backend. Both timeout and cancellation left the old writer pending. It overwrote four bytes of value 9 with 7 before simulated close returned.
+- Verified a separate two-work failure case, the 60.04-second input budget and source blob rejection. All three scenarios passed 50 iterations under asyncio debug mode with no leftover tasks. The previous shared-storage checks still pass. No hardware transfer, GPU measurement or full-stack compatibility test ran.
+- Next, test close timeout and retry while retaining registration, and check that a failed weight load cannot advance the published version.

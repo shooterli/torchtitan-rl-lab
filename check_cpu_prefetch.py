@@ -39,7 +39,7 @@ def load(source, allocate=cpu_buffer):
     owner = next(n for n in tree.body if isinstance(n, ast.ClassDef)
                  and n.name == "ModelStateDictTransport")
     methods = [n for n in owner.body if getattr(n, "name", None) in
-               {"connect_generator", "read", "_read_buffers"}]
+               {"connect_generator", "read", "_read_buffers", "close"}]
     constants = [n for n in tree.body if isinstance(n, ast.Assign)
                  and getattr(n.targets[0], "id", None) in {"_ALIGNMENT", "_READ_TIMEOUT_BASE_S"}]
     namespace = dict(torch=torch, math=math, DTensor=DTensor, NamedTuple=NamedTuple,
@@ -67,8 +67,10 @@ class LocalTransport:
             dst.copy_(src)
 
 
-def connect(api, views, sources):
-    state = SimpleNamespace(_transport=LocalTransport(), _min_read_bytes_per_s=100)
+def connect(api, views, sources, *, transport=None):
+    if transport is None:
+        transport = LocalTransport()
+    state = SimpleNamespace(_transport=transport, _min_read_bytes_per_s=100)
     state._read_buffers = api._read_buffers.__get__(state)
     api.connect_generator(state, views, load_groups=[list(views)], sources=sources,
                           rank=0, generator_index=0)
