@@ -25,7 +25,7 @@ def read_source(path, url):
         return response.read()
 
 
-def load_waiter(data):
+def load_work(data):
     digest = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data)
     if digest.hexdigest() != WORK_BLOB:
         raise ValueError("expected the pinned PyTorch _work.py Git blob")
@@ -35,7 +35,11 @@ def load_waiter(data):
     nodes.insert(0, ast.parse("from __future__ import annotations").body[0])
     scope = dict(asyncio=asyncio, math=math, torch=torch)
     exec(compile(ast.Module(nodes, type_ignores=[]), WORK_URL, "exec"), scope)
-    return scope["wait_all"]
+    return scope["wait_all"], scope["_validate_timeout"]
+
+
+def load_waiter(data):
+    return load_work(data)[0]
 
 
 class Pending:

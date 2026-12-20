@@ -38,5 +38,6 @@ handbook: true
 | [gpu_fetch 的有界分块](gpu-fetch-chunks.md) | 大 load group 如何跨 chunk 读取？对齐、行宽与双 buffer 各约束什么？ |
 | [CPU 权重预取与分片还原](cpu-prefetch-storage.md) | 为什么注册 64 字节却只读 43 字节？按列切分的权重怎样还原？ |
 | [权重读取超时后，谁还在写缓冲区？](prefetch-drain.md) | 等待已取消，旧数据为何还能覆盖新权重？怎样区分读取报错与传输结束？ |
+| [权重传输关闭失败后，内存还注册着吗？](close-retry.md) | NIXL 和 Mooncake 如何处理关闭重试？为什么报错时可能已经注销？ |
 
 手册以 [TorchTitan v0.4.0](https://github.com/pytorch/torchtitan/blob/v0.4.0/torchtitan/rl/README.md) 为基线，后续改动在各篇中标注版本。现有结果来自源码核对、CPU 模拟和合成日志，GPU 实测待完成。 [实验代码和运行方法](https://github.com/shooterli/torchtitan-rl-lab#smoke-test)
