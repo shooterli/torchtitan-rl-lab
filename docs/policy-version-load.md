@@ -51,4 +51,4 @@ PASS: four CPU/Gloo cases with simulated engines and actor calls.
 
 ## 如何分析策略滞后
 
-对失败的拉取，分别记录目标版本、生成器索引、出错的 rank 和最后成功加载的版本。例中 B 报告 7，不能据此给一条假想样本记上 8 − 7 = 1 步的滞后。计算样本年龄需要真实完成的 rollout 及其版本记录。下一步可检查[请求入队后何时标注最小策略版本](https://github.com/pytorch/torchtitan/blob/78e711b483c3bdd2085d59c6f399cd03500f328e/torchtitan/rl/generator/engine_loop.py#L494-L539)，特别是同一组请求跨过一次成功加载的情况。
+对失败的拉取，分别记录目标版本、生成器索引、出错的 rank 和最后成功加载的版本。例中 B 报告 7，不能据此给一条假想样本记上 8 − 7 = 1 步的滞后。计算样本年龄需要真实完成的 rollout 及其版本记录。下一篇跟踪[同一组请求跨过一次成功加载的情况](group-versions.md)，从[接纳时的版本标注](https://github.com/pytorch/torchtitan/blob/78e711b483c3bdd2085d59c6f399cd03500f328e/torchtitan/rl/generator/engine_loop.py#L494-L539)一直算到训练样本的策略滞后。

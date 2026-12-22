@@ -40,5 +40,6 @@ handbook: true
 | [权重读取超时后，谁还在写缓冲区？](prefetch-drain.md) | 等待已取消，旧数据为何还能覆盖新权重？怎样区分读取报错与传输结束？ |
 | [权重传输关闭失败后，内存还注册着吗？](close-retry.md) | NIXL 和 Mooncake 如何处理关闭重试？为什么报错时可能已经注销？ |
 | [权重加载失败后，策略版本会前进吗？](policy-version-load.md) | 两个 CPU 进程怎样复现同组失败？版本没变，权重是否已经回滚？ |
+| [重置 KV 缓存后，为什么策略滞后可能不变？](group-versions.md) | 从请求接纳到训练样本，如何复算同组多轮请求的版本和年龄？ |
 
 手册以 [TorchTitan v0.4.0](https://github.com/pytorch/torchtitan/blob/v0.4.0/torchtitan/rl/README.md) 为基线，后续改动在各篇中标注版本。现有结果来自源码核对、CPU 模拟和合成日志，GPU 实测待完成。 [实验代码和运行方法](https://github.com/shooterli/torchtitan-rl-lab#smoke-test)

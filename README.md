@@ -342,3 +342,10 @@ The patch targets public TorchTitan source. See the [upstream license](https://g
 - Added a [policy-version failure guide](docs/policy-version-load.md) and a [two-process CPU/Gloo check](check_policy_version.py). With one successful generator and a second generator spanning two ranks, all four local failure combinations passed. A failure on either rank kept both versions in the second group at 7. The successful generator reached 8 even when the router reported failure.
 - Reproduced the same results with downloaded and local sources. Rejected mismatched source blobs. Gloo collectives and CPU tensors were real. Actor calls, the engine and partial writes were simulated. An unchanged version did not imply rollback in this fixture. No GPU, RDMA, full engine loop or throughput measurement ran.
 - Next, test how a successful load affects minimum policy versions for requests admitted across the same rollout group, with and without KV reset.
+
+### 2026-12-22
+
+- Reviewed [TorchStore path removal #6887](https://github.com/pytorch/torchtitan/pull/6887) and [SGLang prefill graphs #6200](https://github.com/pytorch/torchtitan/pull/6200). Updated the [transport guide](docs/weight-transport.md) with the migration boundary. The v0.4.0 baseline recipes remain unchanged.
+- Added a [group-version and policy-age walkthrough](docs/group-versions.md) and [CPU reproduction](check_group_versions.py) at `d517bb37`. In this fixture, resetting KV raised the second request's minimum version from 7 to 8. With continuous history the mean age stayed at 1.5 steps. With edited history it changed from 5/3 to 4/3 across three samples.
+- Ran isolated admission, dispatcher, sample-building and metric methods with synthetic requests and simulated successful loading. Verified release, age limits 1 and 2, both download and offline modes, four blob mismatch cases and 20 paired asyncio debug iterations. No model, actual KV cache, GPU or throughput test ran.
+- Next, compare draining and hot swapping when a request spans a load. Track its admission and completion versions separately from the next group's first admission.
