@@ -16,7 +16,6 @@ import numpy as np
 
 
 REV = "d517bb37168456950619f2b8c302a3447721f6e6"
-ROOT = f"https://raw.githubusercontent.com/pytorch/torchtitan/{REV}/torchtitan/rl"
 BLOBS = {
     "generator/engine_loop.py": "61237e7c9fd57086cf61d9f8c3493867e062dcd0",
     "generator/dispatcher.py": "65429eb59af6e3606eb683edf52996644949fd8f",
@@ -41,14 +40,14 @@ class Mean(float):
         return sum(values) / len(values)
 
 
-def load(root):
+def load(root, *, revision=REV, blobs=BLOBS, methods=METHODS):
     # Replace nonessential logging, metric containers and request payload types.
     metrics = NS(Mean=Mean, Max=float, NoReduce=float, Metric=lambda key, value: (key, value))
     scope = dict(asyncio=asyncio, np=np, enum=enum, dataclass=dataclass, field=field,
                  Completion=NS, RolloutTurnID=NS, m=metrics, logger=Mock(),
                  _prepare_generation_request_metrics=lambda _: [])
-    for path, expected in BLOBS.items():
-        url = f"{ROOT}/{path}"
+    for path, expected in blobs.items():
+        url = f"https://raw.githubusercontent.com/pytorch/torchtitan/{revision}/torchtitan/rl/{path}"
         if root is None:
             with urlopen(url, timeout=20) as response:
                 data = response.read()
@@ -61,11 +60,11 @@ def load(root):
         for node in ast.parse(data, filename=url).body:
             if getattr(node, "name", None) in TYPES | {"compute_policy_age_metrics"}:
                 nodes.append(node)
-            elif isinstance(node, ast.ClassDef) and node.name in METHODS:
-                nodes.extend(n for n in node.body if getattr(n, "name", None) in METHODS[node.name])
+            elif isinstance(node, ast.ClassDef) and node.name in methods:
+                nodes.extend(n for n in node.body if getattr(n, "name", None) in methods[node.name])
         exec(compile(ast.Module(nodes, type_ignores=[]), url, "exec"), scope)
-    for owner, methods in METHODS.items():
-        scope[owner] = type(owner, (), {name: scope[name] for name in methods})
+    for owner, names in methods.items():
+        scope[owner] = type(owner, (), {name: scope[name] for name in names})
     return NS(**scope)
 
 

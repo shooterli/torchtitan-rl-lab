@@ -8,7 +8,9 @@ title: 跨布局的权重传输
 
 训练器和生成器可以用不同的并行布局。训练器按列持有一块权重时，按行分片的生成器可能需要从多个训练 rank 各读一段。在本文固定的提交 `9ea1ef0` 中，可选的 `ModelStateDictTransport` 在初始化时根据两侧布局规划这些读取。PR #6097 进一步把部分重排从训练端挪到了生成端。 [接入 PR #5997](https://github.com/pytorch/torchtitan/pull/5997) · [重排改动 #6097](https://github.com/pytorch/torchtitan/pull/6097)
 
-本项目的 v0.4.0 基线使用 TorchStore。后续主分支在 [PR #6887](https://github.com/pytorch/torchtitan/pull/6887) 移除了这条权重同步路径。在 [`d517bb37` 的生成器实现](https://github.com/pytorch/torchtitan/blob/d517bb37168456950619f2b8c302a3447721f6e6/torchtitan/rl/generator/generator.py#L564-L593) 中，CPU 预取与 GPU 直接读取都依赖已连接的传输对象。迁移时不要沿用通过 `model_state_dict_transport=None` 选择 TorchStore 的旧配置。
+本项目的 v0.4.0 基线使用 TorchStore。[v0.5.0 发布说明](https://github.com/pytorch/torchtitan/releases/tag/v0.5.0) 将 `ModelStateDictTransport` 列为默认权重同步方式，[该发布版的 CPU 预取实现](https://github.com/pytorch/torchtitan/blob/cfd0d6e12a137fd36175b5fa3a69d240705894da/torchtitan/rl/generator/generator.py#L516-L535) 仍保留 TorchStore 回退分支。
+
+主分支在 [PR #6887](https://github.com/pytorch/torchtitan/pull/6887) 移除了这条权重同步路径。在 [`d517bb37` 的生成器实现](https://github.com/pytorch/torchtitan/blob/d517bb37168456950619f2b8c302a3447721f6e6/torchtitan/rl/generator/generator.py#L564-L593) 中，CPU 预取与 GPU 直接读取都依赖已连接的传输对象。迁移到该主分支快照时不要沿用通过 `model_state_dict_transport=None` 选择 TorchStore 的旧配置。
 
 ## 为什么会读到需要重排的片段
 

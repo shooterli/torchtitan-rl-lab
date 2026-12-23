@@ -349,3 +349,10 @@ The patch targets public TorchTitan source. See the [upstream license](https://g
 - Added a [group-version and policy-age walkthrough](docs/group-versions.md) and [CPU reproduction](check_group_versions.py) at `d517bb37`. In this fixture, resetting KV raised the second request's minimum version from 7 to 8. With continuous history the mean age stayed at 1.5 steps. With edited history it changed from 5/3 to 4/3 across three samples.
 - Ran isolated admission, dispatcher, sample-building and metric methods with synthetic requests and simulated successful loading. Verified release, age limits 1 and 2, both download and offline modes, four blob mismatch cases and 20 paired asyncio debug iterations. No model, actual KV cache, GPU or throughput test ran.
 - Next, compare draining and hot swapping when a request spans a load. Track its admission and completion versions separately from the next group's first admission.
+
+### 2026-12-23
+
+- Reviewed [TorchTitan v0.5.0](https://github.com/pytorch/torchtitan/releases/tag/v0.5.0) and the [SGLang prompt cap change #6952](https://github.com/pytorch/torchtitan/pull/6952). Documented the release's default transport and remaining TorchStore fallback in the [transport guide](docs/weight-transport.md). Kept the v0.4.0 study recipes unchanged.
+- Added a [drain versus hot-swap walkthrough](docs/hot-swap.md) and a [CPU replay](check_hot_swap.py). Compared 12 paired cases at release `cfd0d6e1` and main `fc475e1f`. With one active request, hot swapping changed its version range from (7, 7) to (7, 8). The two-sample mean age remained 1.5 steps and the batch version bounds stayed (7, 8).
+- Verified online and local execution, rejected ten source mismatches, matched both snapshots under asyncio debug mode and reran the prior group-version checks. Load completion, actor calls and generation were simulated. No GPU, live KV, engine or transport timing was measured.
+- Next, use a controlled timeline to separate time spent waiting for admitted work from transfer time and new-request delay. Retain per-sample version ranges alongside policy age.
