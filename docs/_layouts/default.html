@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {% seo %}
   {% if page.handbook %}
-  <link rel="preload" as="image" href="{{ '/assets/sakura-study.webp' | relative_url }}">
+  <link rel="preload" as="image" href="{{ '/assets/sakura-night.webp' | relative_url }}">
   {% endif %}
   <link rel="stylesheet" href="{{ '/assets/handbook.css' | relative_url }}?v={{ site.github.build_revision }}">
   <script defer src="{{ '/assets/handbook.js' | relative_url }}?v={{ site.github.build_revision }}"></script>
@@ -14,7 +14,7 @@
   <script defer src="{{ '/assets/swap-timeline.js' | relative_url }}?v={{ site.github.build_revision }}"></script>
   {% endif %}
 </head>
-<body id="top">
+<body id="top"{% if page.handbook %} class="night"{% endif %}>
   <a class="skip" href="#main">跳到正文</a>
   <header>
     <nav class="wrap bar" aria-label="主导航">
@@ -37,7 +37,8 @@
   <main id="main">
   {% if page.handbook %}
     <section class="cover" aria-labelledby="name">
-      <img class="study" src="{{ '/assets/sakura-study.webp' | relative_url }}" alt="" width="2041" height="770" fetchpriority="high">
+      <!-- © みんちりえ「春の公園（夜）」. Site artwork only. See the artist’s terms in the footer before reuse. -->
+      <img class="scenery" src="{{ '/assets/sakura-night.webp' | relative_url }}" alt="" width="1920" height="1080" fetchpriority="high">
       <div class="blossoms" aria-hidden="true"></div>
       <div class="wrap intro">
         <div>
@@ -88,6 +89,7 @@
     <div class="wrap">
       <a href="https://github.com/shooterli">← 返回 @shooterli 的 GitHub 主页</a>
       <a href="https://github.com/shooterli/torchtitan-rl-lab">项目仓库 ↗</a>
+      {% if page.handbook %}<a href="https://min-chi.material.jp/fm/bg_c/park_in_spring/" lang="ja">背景画 · みんちりえ</a>{% endif %}
       <a href="#top">回到顶部 ↑</a>
     </div>
   </footer>

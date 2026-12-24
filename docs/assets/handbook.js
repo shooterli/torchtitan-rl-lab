@@ -104,15 +104,16 @@ function setupSakura() {
   let paused = motion.matches;
   try { paused ||= localStorage.getItem("sakura-paused") === "true"; } catch {}
   const random = (min, max) => min + Math.random() * (max - min);
-  for (let i = 0; i < 30; i++) {
+  const count = 20;
+  for (let i = 0; i < count; i++) {
     const leaf = document.createElement("i");
     // Stagger the phases so the scene is already in motion at first paint.
-    const duration = random(10, 22);
+    const duration = random(15, 26);
     leaf.style.left = random(-2, 117) + "%";
-    leaf.style.width = random(7, 18) + "px";
-    leaf.style.opacity = random(.34, .78);
+    leaf.style.width = random(6, 14) + "px";
+    leaf.style.opacity = random(.26, .60);
     leaf.style.animationDuration = duration + "s";
-    leaf.style.animationDelay = -duration * (i + Math.random()) / 30 + "s";
+    leaf.style.animationDelay = -duration * (i + Math.random()) / count + "s";
     leaf.style.setProperty("--sway", random(16, 62) + "px");
     leaf.style.setProperty("--turn", random(180, 470) + "deg");
     flowers.append(leaf);

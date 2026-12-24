@@ -1,7 +1,7 @@
 ---
 title: yuanY · TitanRL 研究笔记
 description: 清华大学软件学院，关注 RL、DiT 和分布式训练加速。这里记录我的 TorchTitan 源码阅读和可复现实验。
-image: /assets/sakura-study.webp
+image: /assets/sakura-night.webp
 handbook: true
 ---
 

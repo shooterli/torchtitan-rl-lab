@@ -31,22 +31,65 @@ header { position: sticky; top: 0; z-index: 5; background: white }
 .profile { color: var(--ink) }
 .profile span { font-size: 17px }
 h1, h2, h3 { line-height: 1.3; text-wrap: balance }
-.cover { position: relative; overflow: hidden; isolation: isolate; background: #fff9f9 }
-.study { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 39%; z-index: -2 }
-.intro { display: flex; align-items: center; min-height: clamp(390px, 37.73vw, 760px) }
-.intro > div { padding: 3% 0 7%; position: relative }
-.intro h1 { font: italic 500 clamp(88px, 9.6vw, 164px)/1.08 Georgia, "Times New Roman", serif; letter-spacing: -.055em; margin-left: -.025em }
-.intro p { margin: 22px 0 24px; font-size: clamp(17px, 1.34vw, 21px); line-height: 1.8; font-weight: 500 }
-.actions { gap: 22px; font-size: 16px; font-weight: 600 }
-.actions a { padding: 0 18px; min-height: 46px; border-radius: 32px; background: #fffcfd }
-.actions .primary { background: var(--ink); color: white; padding-inline: 22px }
-.actions a:hover { background: var(--accent); color: white }
+/* Keep the night palette on the landing page. The reading view uses paper white. */
+.night {
+  --ink: #f3f1f6;
+  --accent: #eebbd2;
+  --dim: #b2b4c6;
+  --pale: #372d42;
+  --mist: #212436;
+  --night: #151725;
+  background: var(--night);
+  color: var(--ink);
+  color-scheme: dark;
+}
+.night header { background: rgba(21,23,37,.86); backdrop-filter: blur(16px) }
+.night .skip, .night footer { background: var(--mist); color: var(--ink) }
+.night .brand svg { color: var(--accent) }
+.night .topics button:not([aria-pressed=true]) { color: var(--dim) }
+.night .catalog tr::after { color: #9d9db3 }
+.cover {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--night);
+  margin-top: calc(-1 * var(--bar));
+  padding-top: var(--bar);
+}
+.scenery {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 38%;
+  filter: saturate(.48);
+  opacity: .75;
+  z-index: -3;
+}
+.cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    linear-gradient(to bottom, rgba(21,23,37,.65), transparent 33%, transparent 62%, var(--night) 100%),
+    radial-gradient(ellipse 43% 70% at 50% 55%, rgba(20,19,43,.72), rgba(24,20,49,.38) 62%, transparent);
+}
+.intro { display: grid; place-items: center; min-height: clamp(440px, 39vw, 720px); text-align: center }
+.intro > div { padding: 34px 0 62px }
+.intro h1 { font: italic 500 clamp(82px, 7.3vw, 122px)/1.1 Georgia, "Times New Roman", serif; letter-spacing: -.055em }
+.intro p { margin: 18px 0 26px; font-size: clamp(17px, 1.25vw, 20px); line-height: 1.9 }
+.actions { gap: 24px; justify-content: center; font-size: 15px; font-weight: 550 }
+.actions a { gap: 8px; min-height: 44px; border-radius: 24px }
+.actions .primary { background: #f2dce6; color: #262136; padding-inline: 22px }
+.actions .primary:hover { background: #fff2f9 }
 .actions span { font-size: 20px; transition: transform .18s }
 .actions a:hover span { transform: translateX(3px) }
 .actions .primary:hover span { transform: translateY(3px) }
 .blossoms { pointer-events: none; position: absolute; inset: 0; z-index: -1; overflow: hidden; container-type: size }
-.blossoms i { position: absolute; top: -22px; aspect-ratio: 1.65; border-radius: 90% 8% 85% 20%; background: #f590ad; animation: fall linear infinite }
-.blossoms i:nth-child(3n) { background: #ffc2d2 }
+.blossoms i { position: absolute; top: -22px; aspect-ratio: 1.65; border-radius: 90% 8% 85% 20%; background: #f4c1d7; animation: fall linear infinite }
+.blossoms i:nth-child(3n) { background: #fff2fa }
 .blossoms i:nth-child(5n) { filter: blur(1px) }
 @keyframes fall {
   from { transform: translate(0, 0) rotate(20deg) }
@@ -58,8 +101,8 @@ h1, h2, h3 { line-height: 1.3; text-wrap: balance }
 .paused .blossoms, .petal-toggle .play, .paused .pause { display: none }
 .paused .play { display: block }
 .offscreen .blossoms i { animation-play-state: paused }
-.petal-toggle { position: absolute; bottom: 18px; right: 22px; width: 40px; height: 40px; border-radius: 50%; background: #fffcfd; display: grid; place-items: center }
-.library { padding: 44px 0 70px }
+.petal-toggle { position: absolute; bottom: 18px; right: 22px; width: 40px; height: 40px; border-radius: 50%; color: #dedbea; background: #ffffff12; display: grid; place-items: center }
+.library { padding: 30px 0 70px }
 .tools { justify-content: space-between; gap: 18px; margin-bottom: 24px }
 .tools h2 { font-size: 28px; letter-spacing: -.03em }
 small { color: var(--dim); font-size: 15px; font-weight: 450; margin-left: 6px }
@@ -122,7 +165,7 @@ footer a:first-child { color: var(--accent); margin-right: auto; font-weight: 55
   .topics, aside { position: static; max-height: none }
   aside { grid-row: 1; padding: 10px 16px }
   .reading { padding-top: 28px }
-  .intro { min-height: 348px }
+  .intro { min-height: 420px }
   .intro > div { padding: 20px 0 44px }
   .intro h1 { font-size: 80px }
   .intro p { margin: 12px 0 18px; font-size: 16px }
@@ -137,16 +180,18 @@ footer a:first-child { color: var(--accent); margin-right: auto; font-weight: 55
   .bar a { gap: 6px }
   .brand { font-size: 20px }
   .brand svg { width: 26px }
-  .cover { --scene: clamp(210px, 57vw, 320px) }
-  .study { height: var(--scene); object-position: 93% center }
-  .intro { display: block; min-height: 0; padding-top: var(--scene) }
-  .intro > div { padding: 12px 4px 30px }
-  .intro h1 { font-size: clamp(70px, 17vw, 86px) }
-  .intro p { margin: 13px 0 18px; font-size: clamp(15px, 4vw, 17px) }
-  .actions { gap: 12px; font-size: 15px }
-  .actions a { gap: 6px; padding: 0 10px; background: transparent }
-  .actions .primary { padding-inline: 18px }
-  .petal-toggle { top: calc(var(--scene) - 54px); right: 14px }
+  .scenery { object-position: 66% center }
+  .cover::before {
+    background: linear-gradient(to bottom, #151725ab, #19172c59 22%, #17152bba 62%, var(--night));
+  }
+  .intro { min-height: clamp(428px, 58svh, 550px) }
+  .intro > div { padding: 76px 0 52px }
+  .intro h1 { font-size: clamp(66px, 17vw, 86px) }
+  .intro p { margin: 13px 0 22px; font-size: clamp(15px, 4vw, 17px) }
+  .actions { gap: 18px; font-size: 14px }
+  .actions a { gap: 5px }
+  .actions .primary { padding-inline: 16px }
+  .petal-toggle { bottom: 10px; right: 14px }
   .blossoms i:nth-child(even) { display: none }
   .library { padding: 26px 0 48px }
   .tools { display: grid; gap: 14px; margin-bottom: 10px }
