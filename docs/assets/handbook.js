@@ -96,59 +96,56 @@ function setupOutline() {
   highlight();
 }
 
-// Illustrative mesh only. It does not encode benchmark results.
-function drawSurface(canvas) {
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  ctx.scale(2, 2);
-  const peak = (x, y) => Math.exp(-x*x - y*y);
-  function project(i, j) {
-    const u = i/54, v = j/44;
-    const z = 146*peak((u-.59)/.22, (v-.36)/.29)
-      + 70*peak((u-.25)/.18, (v-.67)/.28)
-      + 45*peak((u-.98)/.24, (v-.8)/.29)
-      - 28*peak((u-.55)/.17, (v-.85)/.19);
-    return [14 + 345*u + 182*v, 165 - 80*u + 129*v - z];
+function setupSakura() {
+  const cover = document.querySelector(".cover");
+  const flowers = cover.querySelector(".blossoms");
+  const toggle = cover.querySelector(".petal-toggle");
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  let paused = motion.matches;
+  try { paused ||= localStorage.getItem("sakura-paused") === "true"; } catch {}
+  const random = (min, max) => min + Math.random() * (max - min);
+  for (let i = 0; i < 30; i++) {
+    const leaf = document.createElement("i");
+    // Stagger the phases so the scene is already in motion at first paint.
+    const duration = random(10, 22);
+    leaf.style.left = random(-2, 117) + "%";
+    leaf.style.width = random(7, 18) + "px";
+    leaf.style.opacity = random(.34, .78);
+    leaf.style.animationDuration = duration + "s";
+    leaf.style.animationDelay = -duration * (i + Math.random()) / 30 + "s";
+    leaf.style.setProperty("--sway", random(16, 62) + "px");
+    leaf.style.setProperty("--turn", random(180, 470) + "deg");
+    flowers.append(leaf);
   }
-  for (let x=15; x<552; x+=17) {
-    for (let y=24; y<300; y+=17) {
-      ctx.fillStyle = "#c5d6f8";
-      ctx.fillRect(x, y, 1.6, 1.6);
+  function update() {
+    cover.classList.toggle("paused", paused);
+    toggle.title = paused ? "开启落樱" : "暂停落樱";
+    toggle.setAttribute("aria-label", toggle.title);
+  }
+  toggle.onclick = () => {
+    paused = !paused;
+    try { localStorage.setItem("sakura-paused", String(paused)); } catch {}
+    update();
+  };
+  motion.addEventListener("change", event => {
+    if (event.matches) {
+      paused = true;
+      update();
     }
-  }
-  // Draw back to front so the nearer slopes occlude the distant ones.
-  ctx.lineJoin = "round";
-  for (let j=0; j<44; j++) {
-    const points = Array.from({length:55}, (_,i) => project(i,j));
-    const next = points.map((_,i) => project(i,j+1));
-    ctx.beginPath();
-    points.concat([...next].reverse()).forEach(p => ctx.lineTo(...p));
-    ctx.closePath();
-    ctx.fillStyle = "#f0f5ff";
-    ctx.fill();
-    ctx.strokeStyle = j%4 === 0 ? "#164edb" : "#5586ee";
-    ctx.lineWidth = j%4 === 0 ? 1.25 : .8;
-    ctx.beginPath();
-    points.forEach(p => ctx.lineTo(...p));
-    ctx.stroke();
-    points.forEach((p,i) => {
-      ctx.strokeStyle = i%6 === 0 ? "#164edb" : "#739cf1";
-      ctx.lineWidth = i%6 === 0 ? 1.25 : .75;
-      ctx.beginPath();
-      ctx.moveTo(...p);
-      ctx.lineTo(...next[i]);
-      ctx.stroke();
+  });
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      cover.classList.toggle("offscreen", !entry.isIntersecting);
     });
+    observer.observe(cover);
   }
-  ctx.beginPath();
-  for (let i=0; i<=54; i++) ctx.lineTo(...project(i,44));
-  ctx.strokeStyle = "#164edb";
-  ctx.stroke();
+  update();
+  toggle.hidden = false;
 }
 
 if (document.querySelector(".catalog")) {
   setupCatalog();
-  drawSurface(document.querySelector("canvas"));
+  setupSakura();
 } else {
   setupOutline();
 }
