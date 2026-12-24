@@ -145,6 +145,12 @@ function setupSakura() {
 }
 
 if (document.querySelector(".catalog")) {
+  const header = document.querySelector("header");
+  function updateHeader() {
+    header.classList.toggle("at-top", window.scrollY < 12);
+  }
+  updateHeader();
+  window.addEventListener("scroll", updateHeader, { passive: true });
   setupCatalog();
   setupSakura();
 } else {
