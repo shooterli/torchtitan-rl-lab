@@ -61,4 +61,4 @@ uv run --no-project --python 3.11 --with numpy==2.2.6 python check_hot_swap.py
 PASS: 12 paired cases across two revisions (24 CPU replays).
 ```
 
-本地使用 Python 3.11 和 NumPy 2.2.6，执行抽取出的路由、引擎决策、调度回复、样本构建和指标计算方法。Actor、预取、权重安装、生成结束事件和指标容器由测试提供。没有运行 GPU、推理引擎或真实传输，不能从这些事件推断速度收益。要比较吞吐，还需在相同工作负载下记录加载耗时、旧请求完成时间和新请求等待时间。
+本地使用 Python 3.11 和 NumPy 2.2.6，执行抽取出的路由、引擎决策、调度回复、样本构建和指标计算方法。Actor、预取、权重安装、生成结束事件和指标容器由测试提供。没有运行 GPU、推理引擎或真实传输，不能从这些事件推断速度收益。下一篇用[交互时间轴](swap-timeline.md)分别考察加载耗时、旧请求完成时间和新请求等待时间。

@@ -356,3 +356,10 @@ The patch targets public TorchTitan source. See the [upstream license](https://g
 - Added a [drain versus hot-swap walkthrough](docs/hot-swap.md) and a [CPU replay](check_hot_swap.py). Compared 12 paired cases at release `cfd0d6e1` and main `fc475e1f`. With one active request, hot swapping changed its version range from (7, 7) to (7, 8). The two-sample mean age remained 1.5 steps and the batch version bounds stayed (7, 8).
 - Verified online and local execution, rejected ten source mismatches, matched both snapshots under asyncio debug mode and reran the prior group-version checks. Load completion, actor calls and generation were simulated. No GPU, live KV, engine or transport timing was measured.
 - Next, use a controlled timeline to separate time spent waiting for admitted work from transfer time and new-request delay. Retain per-sample version ranges alongside policy age.
+
+### 2026-12-24
+
+- Reviewed the merged [Muse Glimmer renderer parity test #6908](https://github.com/pytorch/torchtitan/pull/6908) and the open [Inkling 2 decode proposal #6969](https://github.com/pytorch/torchtitan/pull/6969). At `716a70c5` the router, engine loop, dispatcher and age metric blobs still match yesterday's main snapshot. The latest release remains v0.5.0.
+- Added an [interactive CPU prefetch timeline](docs/swap-timeline.md) comparing drain and hot swap on one generator. In the default example B waits 8 fewer ticks while A finishes 3 ticks later. When B arrives after both loads, the waiting benefit disappears while A still finishes later.
+- Verified the browser calculation against an [independent discrete clock](test_swap_timeline.cjs) for all 132,600 slider settings and both schedules. This is virtual time with synthetic work, ideal overlap and immediate decisions. No model, transport, GPU or throughput measurement ran.
+- Next, account for engine decision intervals and check how a load arriving just after a decision affects admission and version ranges.

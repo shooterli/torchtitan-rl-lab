@@ -6,6 +6,10 @@
   {% seo %}
   <link rel="stylesheet" href="{{ '/assets/handbook.css' | relative_url }}?v={{ site.github.build_revision }}">
   <script defer src="{{ '/assets/handbook.js' | relative_url }}?v={{ site.github.build_revision }}"></script>
+  {% if page.swap_timeline %}
+  <link rel="stylesheet" href="{{ '/assets/swap-timeline.css' | relative_url }}?v={{ site.github.build_revision }}">
+  <script defer src="{{ '/assets/swap-timeline.js' | relative_url }}?v={{ site.github.build_revision }}"></script>
+  {% endif %}
 </head>
 <body id="top">
   <a class="skip" href="#main">跳到正文</a>
