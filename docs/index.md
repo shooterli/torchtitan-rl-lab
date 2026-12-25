@@ -45,5 +45,6 @@ handbook: true
 | [重置 KV 缓存后，为什么策略滞后可能不变？](group-versions.md) | 从请求接纳到训练样本，如何复算同组多轮请求的版本和年龄？ |
 | [热切换权重时，策略滞后能看出什么？](hot-swap.md) | 对照 v0.5.0 和主分支，为什么请求跨过一次更新，平均年龄却相同？ |
 | [权重热切换能让新请求少等多久？](swap-timeline.md) | 拖动时间轴上的参数，比较旧请求完成和新请求接纳的时间。 |
+| [为什么开了热切换，新请求还是要等？](decision-burst.md) | 消息晚到一步，为什么旧请求的版本范围和新请求的等待收益都会改变？ |
 
 手册以 [TorchTitan v0.4.0](https://github.com/pytorch/torchtitan/blob/v0.4.0/torchtitan/rl/README.md) 为基线，后续改动在各篇中标注版本。现有结果来自源码核对、CPU 模拟和合成日志，GPU 实测待完成。 [实验代码和运行方法](https://github.com/shooterli/torchtitan-rl-lab#smoke-test)

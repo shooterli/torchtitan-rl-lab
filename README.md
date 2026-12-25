@@ -363,3 +363,10 @@ The patch targets public TorchTitan source. See the [upstream license](https://g
 - Added an [interactive CPU prefetch timeline](docs/swap-timeline.md) comparing drain and hot swap on one generator. In the default example B waits 8 fewer ticks while A finishes 3 ticks later. When B arrives after both loads, the waiting benefit disappears while A still finishes later.
 - Verified the browser calculation against an [independent discrete clock](test_swap_timeline.cjs) for all 132,600 slider settings and both schedules. This is virtual time with synthetic work, ideal overlap and immediate decisions. No model, transport, GPU or throughput measurement ran.
 - Next, account for engine decision intervals and check how a load arriving just after a decision affects admission and version ranges.
+
+### 2026-12-25
+
+- Reviewed the open [router failure tracking proposal #6522](https://github.com/pytorch/torchtitan/pull/6522) and [Monarch CPU thread defaults #6911](https://github.com/pytorch/torchtitan/pull/6911). Neither is merged. Main remains at `716a70c5`, and the latest release is v0.5.0.
+- Added a [decision interval guide](docs/decision-burst.md) and [CPU replay](check_decision_burst.py). With seven old-request steps and a four-step burst limit, moving both incoming messages from step four to five erased the three-tick waiting advantage of hot swap. A finished on version 7 before the next load.
+- Checked 7,560 replays against a closed form, including both message orders. Online and offline results matched, and the loader rejected both modified source files separately. The pinned loop and dispatcher ran with simulated generation, broadcast, loading and time. No GPU or throughput measurement ran.
+- Next, enqueue B ahead of the load and test which decision boundaries allow admission under the old policy.

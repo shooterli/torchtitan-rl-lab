@@ -40,12 +40,13 @@ class Mean(float):
         return sum(values) / len(values)
 
 
-def load(root, *, revision=REV, blobs=BLOBS, methods=METHODS):
+def load(root, *, revision=REV, blobs=BLOBS, methods=METHODS, bindings=None):
     # Replace nonessential logging, metric containers and request payload types.
     metrics = NS(Mean=Mean, Max=float, NoReduce=float, Metric=lambda key, value: (key, value))
     scope = dict(asyncio=asyncio, np=np, enum=enum, dataclass=dataclass, field=field,
                  Completion=NS, RolloutTurnID=NS, m=metrics, logger=Mock(),
                  _prepare_generation_request_metrics=lambda _: [])
+    scope.update(bindings or {})
     for path, expected in blobs.items():
         url = f"https://raw.githubusercontent.com/pytorch/torchtitan/{revision}/torchtitan/rl/{path}"
         if root is None:
@@ -58,7 +59,7 @@ def load(root, *, revision=REV, blobs=BLOBS, methods=METHODS):
             raise ValueError(f"unexpected Git blob for {path}")
         nodes = [ast.parse("from __future__ import annotations").body[0]]
         for node in ast.parse(data, filename=url).body:
-            if getattr(node, "name", None) in TYPES | {"compute_policy_age_metrics"}:
+            if getattr(node, "name", None) in TYPES | {"compute_policy_age_metrics", "_fail_loads"}:
                 nodes.append(node)
             elif isinstance(node, ast.ClassDef) and node.name in methods:
                 nodes.extend(n for n in node.body if getattr(n, "name", None) in methods[node.name])
