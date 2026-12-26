@@ -370,3 +370,10 @@ The patch targets public TorchTitan source. See the [upstream license](https://g
 - Added a [decision interval guide](docs/decision-burst.md) and [CPU replay](check_decision_burst.py). With seven old-request steps and a four-step burst limit, moving both incoming messages from step four to five erased the three-tick waiting advantage of hot swap. A finished on version 7 before the next load.
 - Checked 7,560 replays against a closed form, including both message orders. Online and offline results matched, and the loader rejected both modified source files separately. The pinned loop and dispatcher ran with simulated generation, broadcast, loading and time. No GPU or throughput measurement ran.
 - Next, enqueue B ahead of the load and test which decision boundaries allow admission under the old policy.
+
+### 2026-12-26
+
+- Reviewed the open [SGLang public API migration #6989](https://github.com/pytorch/torchtitan/pull/6989) and [kept-set replay gradient fix #6929](https://github.com/pytorch/torchtitan/pull/6929). Neither patch changes the loop or dispatcher used here. Main remains at `716a70c5` and the latest release is v0.5.0.
+- Added an [early arrival walkthrough](docs/early-admission.md) and extended the [CPU replay](check_decision_burst.py) with `--early`. With a load queued at step 6, hot swap delayed B's finish by three ticks versus drain when B arrived at step 4, but advanced it by four ticks when B arrived at step 5.
+- All 13,728 replays matched the timing and version predictions. Across 6,864 paired inputs B finished earlier in 1,072, later in 2,080 and at the same time in 3,712. Downloaded and local runs matched. All 7,560 simultaneous-arrival results were preserved. These are virtual ticks with simulated engine work, broadcast and installation. No GPU throughput was measured.
+- Weekly summary. We traced failed loads, group history and version spans, then tested when engine decisions change admission and completion. Next week, extend the RL simulator with a controlled KV recomputation cost to locate when earlier admission stops improving completion time.

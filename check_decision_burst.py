@@ -2,11 +2,13 @@
 
 import argparse
 import asyncio
+from collections import Counter, defaultdict
 from concurrent.futures import Future
 from contextlib import contextmanager
 from itertools import product
 from pathlib import Path
 from types import SimpleNamespace as NS
+from typing import NamedTuple
 
 import check_group_versions as groups
 
@@ -21,11 +23,20 @@ PAUSE = 3
 EXAMPLES = {(7, 4, 4), (7, 5, 4), (12, 4, 4), (12, 5, 4), (12, 5, 16)}
 
 
+class Outcome(NamedTuple):
+    load_start: int
+    b_admit: int
+    a_finish: int
+    b_finish: int
+    a_versions: tuple[int, int]
+    b_versions: tuple[int, int]
+
+
 class ClockEngine:
     """Each step gives one unit to every active request, with no KV tail."""
 
-    def __init__(self, work, arrival, queue, messages):
-        self.work, self.arrival = work, arrival
+    def __init__(self, work, queue, messages):
+        self.work = work
         self.queue, self.messages = queue, messages
         self.now = 0
         self.admitted, self.remaining, self.finished = {}, {}, {}
@@ -38,7 +49,7 @@ class ClockEngine:
             key = request.request_id
             assert key not in self.admitted
             self.admitted[key] = self.now
-            self.remaining[key] = self.work if key == "A" else 1
+            self.remaining[key] = self.work[key]
         return []
 
     def has_unfinished_requests(self):
@@ -46,9 +57,8 @@ class ClockEngine:
 
     def step(self):
         self.now += 1
-        if self.now == self.arrival:
-            for msg in self.messages:
-                self.queue.put_nowait(msg)
+        for msg in self.messages.pop(self.now, ()):
+            self.queue.put_nowait(msg)
         done = []
         for key in list(self.remaining):
             self.remaining[key] -= 1
@@ -58,12 +68,12 @@ class ClockEngine:
                 done.append(NS(request_id=key, metrics_inputs=None, token_ids=[42],
                                token_logprobs=[-0.5], topk_token_ids=None,
                                topk_logprobs=None, finish_reason="stop"))
-        if len(self.finished) == 2:
-            self.queue.put_nowait(self.close)
         return done
 
 
-async def replay(api, work, arrival, burst, hot, load_first):
+async def run_case(api, work, arrival, burst, hot, *, b_arrival, b_work, load_first=False):
+    # Messages are injected during steps, before any load can pause the clock.
+    assert 1 <= b_arrival <= arrival <= work and burst > 0 and b_work > 0
     q = asyncio.Queue()
 
     def message(key):
@@ -73,8 +83,22 @@ async def replay(api, work, arrival, burst, hot, load_first):
     a, b = message("A"), message("B")
     update = api.ModelStateDictLoadMessage(version=8, drain=not hot, reply=Future())
     q.put_nowait(a)
-    engine = ClockEngine(work, arrival, q, [update, b] if load_first else [b, update])
-    engine.close = api.CloseMessage()
+    messages = defaultdict(list)
+    for msg in ([update, b] if load_first else [b, update]):
+        messages[arrival if msg is update else b_arrival].append(msg)
+    engine = ClockEngine({"A": work, "B": b_work}, q, messages)
+
+    # Both generations may finish before the pending load. A premature CLOSE
+    # would preempt the load, so wait for all three replies in either order.
+    replies = (a.reply, b.reply, update.reply)
+
+    def close_if_done(_):
+        if all(reply.done() for reply in replies):
+            q.put_nowait(api.CloseMessage())
+
+    for reply in replies:
+        reply.add_done_callback(close_if_done)
+
     dispatcher = api.RequestDispatcher()
     dispatcher._rank = dispatcher._tp_rank = dispatcher.dp_rank = 0
     dispatcher._dp_degree, dispatcher._rank0_dp_router = 1, None
@@ -100,14 +124,22 @@ async def replay(api, work, arrival, burst, hot, load_first):
 
     loop._load_model_state_dict, loop._release_resources = install, release
     await loop._run()
-    assert q.empty() and not dispatcher.rank0_num_outstanding_generations()
+    assert not messages and q.empty() and not dispatcher.rank0_num_outstanding_generations()
     assert update.reply.result(timeout=0) is None
     start, = starts
     spans = []
     for msg in (a, b):
         result = msg.reply.result(timeout=0)
         spans.append((result.min_policy_version, result.max_policy_version))
-    return start, engine.admitted["B"] - arrival, engine.finished["A"], *spans
+    return Outcome(start, engine.admitted["B"], engine.finished["A"],
+                   engine.finished["B"], *spans)
+
+
+async def replay(api, work, arrival, burst, hot, load_first):
+    result = await run_case(api, work, arrival, burst, hot, b_arrival=arrival,
+                            b_work=1, load_first=load_first)
+    return (result.load_start, result.b_admit - arrival, result.a_finish,
+            result.a_versions, result.b_versions)
 
 
 async def suite(api):
@@ -132,6 +164,63 @@ async def suite(api):
     print(f"PASS: {count} replays. Hot swap missed A in {missed}/{eligible} distinct P<R cases.")
 
 
+def predict(work, arrival, burst, hot, b_arrival, b_work):
+    """Closed form for a fresh B, one load and no work after generation."""
+    def boundary(t):
+        return (t + burst - 1) // burst * burst
+
+    candidate = boundary(b_arrival)
+    early = candidate < arrival
+    # Without a load, an already admitted B can outlive A and keep the
+    # burst running. An unadmitted B cannot extend it.
+    end = max(work, candidate + b_work) if early else work
+    start = min(end, boundary(arrival)) if hot else end
+    admit = candidate if early else start + PAUSE
+    a_crosses = work > start
+    b_crosses = early and admit + b_work > start
+    return Outcome(start, admit, work + PAUSE * a_crosses,
+                   admit + b_work + PAUSE * b_crosses,
+                   (7, 8 if a_crosses else 7),
+                   (7 if early else 8, 7 if early and not b_crosses else 8))
+
+
+async def early_suite(api):
+    counts = Counter()
+    finishes = Counter()
+    examples = {(12, 4, 6, 4, 5), (12, 5, 6, 4, 5),
+                (7, 4, 6, 4, 5), (12, 4, 6, 4, 4)}
+    for work in range(2, 13):
+        for arrival in range(2, work + 1):
+            for b_arrival, burst, b_work in product(range(1, arrival), (1, 2, 3, 4, 8, 16),
+                                                     (1, 4, 5, 10)):
+                case = (work, b_arrival, arrival, burst, b_work)
+                pair = []
+                for hot in (False, True):
+                    observed = await run_case(api, work, arrival, burst, hot,
+                                              b_arrival=b_arrival, b_work=b_work)
+                    expected = predict(work, arrival, burst, hot, b_arrival, b_work)
+                    assert observed == expected, (case, hot, observed, expected)
+                    pair.append(observed)
+                    counts[hot, observed.b_versions] += 1
+                    if case in examples:
+                        print(f"R,J,P,K,W={case} hot={hot}: {observed}")
+                drain, swap = pair
+                assert drain.b_versions[0] == swap.b_versions[0]
+                delta = swap.b_finish - drain.b_finish
+                if swap.b_versions == (7, 8):
+                    assert delta == PAUSE
+                elif swap.b_versions == (7, 7):
+                    assert delta == 0
+                else:
+                    assert delta <= 0
+                finishes["earlier" if delta < 0 else "later" if delta > 0 else "same"] += 1
+    assert sum(finishes.values()) == 6864
+    print("B finish under hot swap vs drain:", dict(finishes))
+    for hot in (False, True):
+        print(f"hot={hot}", {span: counts[hot, span] for span in [(7, 7), (7, 8), (8, 8)]})
+    print(f"PASS: {sum(counts.values())} early-arrival replays.")
+
+
 @contextmanager
 def trace(name):
     yield
@@ -140,6 +229,8 @@ def trace(name):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rl-dir", type=Path, help="pinned torchtitan/rl directory")
+    parser.add_argument("--early", action="store_true",
+                        help="enqueue B before the update and vary its lifetime")
     args = parser.parse_args()
     if not __debug__:
         parser.error("run without -O so checks are enabled")
@@ -150,7 +241,8 @@ def main():
                     torch=NS(device=str))
     api = groups.load(args.rl_dir, revision=REV, blobs=BLOBS, methods=METHODS,
                       bindings=bindings)
-    asyncio.run(asyncio.wait_for(suite(api), timeout=90))
+    check = early_suite if args.early else suite
+    asyncio.run(asyncio.wait_for(check(api), timeout=90))
 
 
 if __name__ == "__main__":

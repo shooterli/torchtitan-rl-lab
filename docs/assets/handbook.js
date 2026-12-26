@@ -9,7 +9,7 @@ function setupCatalog() {
   const filters = [
     ["全部笔记", "", "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"],
     ["训练与调度", "rollout-scheduling policy-lag truncation-reward session-drain group-versions hot-swap", "M3 6h12m4 0h2M3 12h4m4 0h10M3 18h10m4 0h4M15 4v4h4V4zM7 10v4h4v-4zM13 16v4h4v-4z"],
-    ["CPU 实验", "cpu-scheduling cpu-worker-sweep cpu-sync-latency cpu-sync-overlap cpu-weight-stages cpu-rollout-pipeline exclusive-pipeline shared-rate shared-dependencies trainer-resource swap-timeline decision-burst", "M9 3h6m-5 0v7L4 20q0 1 1 1h14q1 0 1-1l-6-10V3M8 14h8"],
+    ["CPU 实验", "cpu-scheduling cpu-worker-sweep cpu-sync-latency cpu-sync-overlap cpu-weight-stages cpu-rollout-pipeline exclusive-pipeline shared-rate shared-dependencies trainer-resource swap-timeline decision-burst early-admission", "M9 3h6m-5 0v7L4 20q0 1 1 1h14q1 0 1-1l-6-10V3M8 14h8"],
     ["权重同步", "weight-sync weight-transport pull-failure weight-read-deadline batched-weight-read delta-pull-plan gpu-fetch-chunks cpu-prefetch-storage prefetch-drain close-retry policy-version-load", "M3 7h18l-4-4M21 17H3l4 4"],
     ["显存与并行", "flux-parallelism activation-offload offload-prefetch kv-page-rule native-generator-cap", "M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"],
     ["测量与复现", "throughput run-records checkpoint-retention async-metrics native-cap-plan", "M3 3v18h18M8 16v-4m5 4V6m5 10V9"]
