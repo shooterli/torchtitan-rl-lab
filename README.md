@@ -377,3 +377,10 @@ The patch targets public TorchTitan source. See the [upstream license](https://g
 - Added an [early arrival walkthrough](docs/early-admission.md) and extended the [CPU replay](check_decision_burst.py) with `--early`. With a load queued at step 6, hot swap delayed B's finish by three ticks versus drain when B arrived at step 4, but advanced it by four ticks when B arrived at step 5.
 - All 13,728 replays matched the timing and version predictions. Across 6,864 paired inputs B finished earlier in 1,072, later in 2,080 and at the same time in 3,712. Downloaded and local runs matched. All 7,560 simultaneous-arrival results were preserved. These are virtual ticks with simulated engine work, broadcast and installation. No GPU throughput was measured.
 - Weekly summary. We traced failed loads, group history and version spans, then tested when engine decisions change admission and completion. Next week, extend the RL simulator with a controlled KV recomputation cost to locate when earlier admission stops improving completion time.
+
+### 2026-12-28
+
+- Reviewed the open [TorchTitan PR #6998](https://github.com/pytorch/torchtitan/pull/6998) and the CPU offload release path at main `e57a7673`. The latest release remains v0.5.0.
+- Added a [KV cleanup guide](docs/kv-load-recheck.md) and [CPU replay](check_kv_load_recheck.py). At the first empty queue read, the PR base and main each retained work in 48 of 48 cases where release and load shared a decision and release required further steps. The proposed loop drained all 48 before waiting. All 48 controls passed on each snapshot.
+- Verified 288 cases online and offline and rejected a modified source for each pin. The pinned decision and loop methods ran with simulated cleanup, dispatcher, broadcast and installation. The probe observes a wait boundary. It measures neither elapsed time nor GPU performance.
+- Next, model KV recomputation separately from cleanup and test when it offsets the four-tick completion advantage in the early-admission example.
