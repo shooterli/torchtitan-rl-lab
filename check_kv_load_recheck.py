@@ -16,6 +16,7 @@ PINS = {
     "base": ("716a70c5eb2a45e6eb6c529ea023efc58d530c68", "61237e7c9fd57086cf61d9f8c3493867e062dcd0"),
     "main": ("e57a7673ce03815fcf08097672f6d70590c522dc", "d83b57b9b87391addc77d14e99b38bc36f150de2"),
     "pr": ("447ef8661ff76c269627cb4738781a9d635102c4", "b26408a16ffa9e16b566bb4a27b7d77b84b837b7"),
+    "pr2": ("cc36af4a56879516d9a3e1a3b1c4c9d0625b58b1", "0ccc36634cbdaa42c1ff1c1271d00a1873f3987e"),
 }
 
 
@@ -113,17 +114,18 @@ def cases():
 
 
 async def suite(name, api):
-    total = blocked = positive = 0
+    total = blocked = positive = load_only_checks = 0
     for case in cases():
         ids, cost, drain, _, _ = case
         steps, pending, checks = await replay(api, *case)
         paired = ids is not None and drain is not None
-        expected = cost if paired and name != "pr" else 0
+        expected = cost if paired and name in ("base", "main") else 0
         assert (steps, pending) == (cost - expected, expected), (name, case, steps, pending)
         if drain is not None:
-            # No extra poll for a load without release IDs. A zero-cost
-            # release tests the PR's one-off poll without any STEP.
-            expected_checks = int(paired and name == "pr")
+            # The second proposal polls even when no release IDs were sent.
+            if ids is None:
+                load_only_checks += checks
+            expected_checks = int(name == "pr2" or (paired and name == "pr"))
             if steps:
                 # Each step polls once, plus a final poll finding no work.
                 expected_checks += steps + 1
@@ -133,12 +135,12 @@ async def suite(name, api):
         blocked += int(pending > 0)
     assert (total, positive) == (96, 48)
     print(f"{name}: pending at empty get {blocked}/{positive} positive pairs, "
-          f"{total - positive} controls passed")
+          f"{total - positive} controls passed, load-only polls={load_only_checks}/6")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, help="offline root containing {base,main,pr}/generator/")
+    parser.add_argument("--root", type=Path, help="offline root containing {base,main,pr,pr2}/generator/")
     args = parser.parse_args()
     if not __debug__:
         parser.error("run without -O so checks are enabled")

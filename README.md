@@ -384,3 +384,10 @@ The patch targets public TorchTitan source. See the [upstream license](https://g
 - Added a [KV cleanup guide](docs/kv-load-recheck.md) and [CPU replay](check_kv_load_recheck.py). At the first empty queue read, the PR base and main each retained work in 48 of 48 cases where release and load shared a decision and release required further steps. The proposed loop drained all 48 before waiting. All 48 controls passed on each snapshot.
 - Verified 288 cases online and offline and rejected a modified source for each pin. The pinned decision and loop methods ran with simulated cleanup, dispatcher, broadcast and installation. The probe observes a wait boundary. It measures neither elapsed time nor GPU performance.
 - Next, model KV recomputation separately from cleanup and test when it offsets the four-tick completion advantage in the early-admission example.
+
+### 2026-12-29
+
+- Reviewed the merged [SGLang API update #6989](https://github.com/pytorch/torchtitan/pull/6989) and [TokenEnv context limit #6700](https://github.com/pytorch/torchtitan/pull/6700). The vLLM engine blob at main `55ef5a1a` matches the `716a70c5` replay pin. The latest release is v0.5.0.
+- Replayed both revisions of the open [KV cleanup proposal #6998](https://github.com/pytorch/torchtitan/pull/6998). Both drained all 48 positive cases. In six load-only controls the [revised loop](docs/kv-load-recheck.md) checked for work six times, up from zero. The cost of any collective remains unmeasured.
+- Added a [KV recomputation walkthrough](docs/kv-recompute.md) and [CPU replay](check_decision_burst.py) with `--recompute`. Across 8,910 hot swaps and 135 drain baselines, B finished earlier in 4,680 comparisons, but waiting for both results finished later in 2,256 of those. These counts describe the input grid.
+- Online and offline checks agreed. The pinned loop and dispatcher ran with simulated generation, broadcast, installation and KV work. No GPU or vLLM timing was measured. Next, vary the number of results required to form a batch and test when a slow request delays training.

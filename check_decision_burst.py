@@ -33,12 +33,13 @@ class Outcome(NamedTuple):
 
 
 class ClockEngine:
-    """Each step gives one unit to every active request, with no KV tail."""
+    """One unit per active request, unless recomputation occupies the step."""
 
     def __init__(self, work, queue, messages):
         self.work = work
         self.queue, self.messages = queue, messages
         self.now = 0
+        self.rebuild = self.block_all = 0
         self.admitted, self.remaining, self.finished = {}, {}, {}
 
     def release_sessions(self, sessions, groups):
@@ -59,8 +60,15 @@ class ClockEngine:
         self.now += 1
         for msg in self.messages.pop(self.now, ()):
             self.queue.put_nowait(msg)
+        if self.block_all:
+            self.block_all -= 1
+            self.rebuild -= 1
+            return []
         done = []
         for key in list(self.remaining):
+            if key == "A" and self.rebuild:
+                self.rebuild -= 1
+                continue
             self.remaining[key] -= 1
             if not self.remaining[key]:
                 del self.remaining[key]
@@ -71,7 +79,8 @@ class ClockEngine:
         return done
 
 
-async def run_case(api, work, arrival, burst, hot, *, b_arrival, b_work, load_first=False):
+async def run_case(api, work, arrival, burst, hot, *, b_arrival, b_work, load_first=False,
+                   recompute=None):
     # Messages are injected during steps, before any load can pause the clock.
     assert 1 <= b_arrival <= arrival <= work and burst > 0 and b_work > 0
     q = asyncio.Queue()
@@ -109,7 +118,7 @@ async def run_case(api, work, arrival, burst, hot, *, b_arrival, b_work, load_fi
     loop._rank0_result_drain_failure = loop._rank0_result_drain_failed = None
     loop._request_dispatcher, loop._engine, loop._queue = dispatcher, engine, q
     loop._max_engine_steps_between_decisions = burst
-    loop._reset_kv_cache_on_model_state_dict_load = False
+    loop._reset_kv_cache_on_model_state_dict_load = recompute is not None
     loop._group_min_policy_versions = {}
     loop.policy_version = 7
     starts = []
@@ -118,6 +127,12 @@ async def run_case(api, work, arrival, burst, hot, *, b_arrival, b_work, load_fi
         starts.append(engine.now)
         engine.now += PAUSE
         loop.policy_version = version
+        if recompute is not None:
+            # Only model B waiting for the load. A may already have finished.
+            assert "B" not in engine.admitted
+            if "A" in engine.remaining:
+                engine.rebuild, engine.block_all = recompute
+                assert 0 <= engine.block_all <= engine.rebuild
 
     async def release():
         pass
@@ -126,6 +141,7 @@ async def run_case(api, work, arrival, burst, hot, *, b_arrival, b_work, load_fi
     await loop._run()
     assert not messages and q.empty() and not dispatcher.rank0_num_outstanding_generations()
     assert update.reply.result(timeout=0) is None
+    assert engine.rebuild == engine.block_all == 0
     start, = starts
     spans = []
     for msg in (a, b):
@@ -221,6 +237,46 @@ async def early_suite(api):
     print(f"PASS: {sum(counts.values())} early-arrival replays.")
 
 
+async def recompute_suite(api):
+    """Compare B latency and pair makespan when A must rebuild its KV."""
+    outcomes = Counter()
+    pair_later = 0
+    # B at step 5 and load at step 6 are seen together for all three bursts.
+    for burst, left, b_work in product((2, 4, 8), range(9), (1, 4, 5, 8, 10)):
+        start = (6 + burst - 1) // burst * burst
+        work = start + left
+        drain = await run_case(api, work, 6, burst, False, b_arrival=5, b_work=b_work,
+                               recompute=(10, 10))
+        # No active request at a drained load, even with a nonzero cost.
+        assert drain == Outcome(work, work + PAUSE, work, work + PAUSE + b_work,
+                                (7, 7), (8, 8)), drain
+        for cost in range(11):
+            for blocked in range(cost + 1):
+                swap = await run_case(api, work, 6, burst, True, b_arrival=5, b_work=b_work,
+                                      recompute=(cost, blocked))
+                admit = start + PAUSE
+                expected = Outcome(start, admit, work + (PAUSE + cost if left else 0),
+                                   admit + b_work + (blocked if left else 0),
+                                   (7, 8 if left else 7), (8, 8))
+                case = (burst, left, b_work, cost, blocked)
+                assert swap == expected, (case, swap, expected)
+                b_gain = drain.b_finish - swap.b_finish
+                pair_gain = drain.b_finish - max(swap.a_finish, swap.b_finish)
+                assert b_gain == (left - blocked if left else 0)
+                assert pair_gain == (min(b_gain, b_work - cost) if left else 0)
+                outcomes[b_gain > 0, pair_gain > 0] += 1
+                pair_later += int(b_gain > 0 and pair_gain < 0)
+                if case[:3] == (4, 4, 5) and (cost, blocked) in (
+                    (0, 0), (4, 4), (5, 5), (6, 2), (6, 0)
+                ):
+                    print(f"cost={cost} blocked={blocked}: A={swap.a_finish} B={swap.b_finish} "
+                          f"B gain={b_gain} pair gain={pair_gain}")
+    assert sum(outcomes.values()) == 8910 and not outcomes[False, True]
+    print("Both B and pair earlier:", outcomes[True, True])
+    print("Only B earlier:", outcomes[True, False], "including pair later:", pair_later)
+    print("PASS: 8,910 hot swaps and 135 drain baselines.")
+
+
 @contextmanager
 def trace(name):
     yield
@@ -229,8 +285,11 @@ def trace(name):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rl-dir", type=Path, help="pinned torchtitan/rl directory")
-    parser.add_argument("--early", action="store_true",
-                        help="enqueue B before the update and vary its lifetime")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--early", action="store_true",
+                      help="enqueue B before the update and vary its lifetime")
+    mode.add_argument("--recompute", action="store_true",
+                      help="vary A's KV recomputation cost and interference with B")
     args = parser.parse_args()
     if not __debug__:
         parser.error("run without -O so checks are enabled")
@@ -242,6 +301,8 @@ def main():
     api = groups.load(args.rl_dir, revision=REV, blobs=BLOBS, methods=METHODS,
                       bindings=bindings)
     check = early_suite if args.early else suite
+    if args.recompute:
+        check = recompute_suite
     asyncio.run(asyncio.wait_for(check(api), timeout=90))
 
 
