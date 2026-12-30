@@ -391,3 +391,10 @@ The patch targets public TorchTitan source. See the [upstream license](https://g
 - Replayed both revisions of the open [KV cleanup proposal #6998](https://github.com/pytorch/torchtitan/pull/6998). Both drained all 48 positive cases. In six load-only controls the [revised loop](docs/kv-load-recheck.md) checked for work six times, up from zero. The cost of any collective remains unmeasured.
 - Added a [KV recomputation walkthrough](docs/kv-recompute.md) and [CPU replay](check_decision_burst.py) with `--recompute`. Across 8,910 hot swaps and 135 drain baselines, B finished earlier in 4,680 comparisons, but waiting for both results finished later in 2,256 of those. These counts describe the input grid.
 - Online and offline checks agreed. The pinned loop and dispatcher ran with simulated generation, broadcast, installation and KV work. No GPU or vLLM timing was measured. Next, vary the number of results required to form a batch and test when a slow request delays training.
+
+### 2026-12-30
+
+- Reviewed the merged [KV recheck #6998](https://github.com/pytorch/torchtitan/pull/6998) and [terminal message fix #7019](https://github.com/pytorch/torchtitan/pull/7019). Added main `c440e982` to the [cleanup replay](docs/kv-load-recheck.md). It drained all 48 positive cases and polled once in each load-only control. The queue stayed open during the probe, so it did not exercise shutdown races. Latest release remains v0.5.0.
+- Added a [first-batch walkthrough](docs/batch-window.md) and [work buffer replay](check_batch_window.py). With two trainable groups required, widening the window from two to four IDs advanced readiness from tick 21 to 14 in the example. Filtering group 2 moved readiness to 18.
+- The formula matched group IDs, order and virtual times in 45,927 grid replays and 10 examples. Online and offline runs agreed, and an altered source failed verification. The pinned buffer methods ran locally with synthetic arrivals, filtering and batch counting. No packing, GPU training or throughput measurement ran.
+- Next, refill freed slots after filtering and check which replacement groups can enter the first batch before a straggler finishes.

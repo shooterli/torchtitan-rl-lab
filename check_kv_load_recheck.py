@@ -17,6 +17,7 @@ PINS = {
     "main": ("e57a7673ce03815fcf08097672f6d70590c522dc", "d83b57b9b87391addc77d14e99b38bc36f150de2"),
     "pr": ("447ef8661ff76c269627cb4738781a9d635102c4", "b26408a16ffa9e16b566bb4a27b7d77b84b837b7"),
     "pr2": ("cc36af4a56879516d9a3e1a3b1c4c9d0625b58b1", "0ccc36634cbdaa42c1ff1c1271d00a1873f3987e"),
+    "current": ("c440e982a41d28f1fd1b5410715a17730180766d", "c528470944d7f0d79a5ce4858e17618aa5dfa1fb"),
 }
 
 
@@ -52,6 +53,8 @@ async def replay(api, release, cost, drain, load_first, burst):
     waits = []
 
     class QueueProbe(asyncio.Queue):
+        closed = False  # open during the probe, including the post-drain check in #7019
+
         async def get(self):
             if self.empty():
                 # Observe the first would-block point, then terminate the real
@@ -125,7 +128,7 @@ async def suite(name, api):
             # The second proposal polls even when no release IDs were sent.
             if ids is None:
                 load_only_checks += checks
-            expected_checks = int(name == "pr2" or (paired and name == "pr"))
+            expected_checks = int(name in ("pr2", "current") or (paired and name == "pr"))
             if steps:
                 # Each step polls once, plus a final poll finding no work.
                 expected_checks += steps + 1
@@ -140,7 +143,7 @@ async def suite(name, api):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, help="offline root containing {base,main,pr,pr2}/generator/")
+    parser.add_argument("--root", type=Path, help="offline root containing {base,main,pr,pr2,current}/generator/")
     args = parser.parse_args()
     if not __debug__:
         parser.error("run without -O so checks are enabled")

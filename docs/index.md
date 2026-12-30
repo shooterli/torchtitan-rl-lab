@@ -47,7 +47,8 @@ handbook: true
 | [权重热切换能让新请求少等多久？](swap-timeline.md) | 拖动时间轴上的参数，比较旧请求完成和新请求接纳的时间。 |
 | [为什么开了热切换，新请求还是要等？](decision-burst.md) | 消息晚到一步，为什么旧请求的版本范围和新请求的等待收益都会改变？ |
 | [新请求早到一步，热切换为什么反而拖慢它？](early-admission.md) | 分开记录入队、接纳和完成，判断 B 会少等还是被暂停。 |
-| [权重加载已回复，为什么 KV 清理还在等？](kv-load-recheck.md) | 对照四个引擎循环快照，检查空队列等待前能否完成清理。 |
+| [权重加载已回复，为什么 KV 清理还在等？](kv-load-recheck.md) | 对照五个引擎循环快照，检查空队列等待前能否完成清理。 |
 | [KV 重算多久会抵消热切换的收益？](kv-recompute.md) | 新请求提前完成，为什么等齐两条请求反而更慢？ |
+| [已有两组结果，为什么还凑不齐一个 batch？](batch-window.md) | 用窗口位置和可训练组数复算首批就绪时间。 |
 
 手册以 [TorchTitan v0.4.0](https://github.com/pytorch/torchtitan/blob/v0.4.0/torchtitan/rl/README.md) 为基线，后续改动在各篇中标注版本。现有结果来自源码核对、CPU 模拟和合成日志，GPU 实测待完成。 [实验代码和运行方法](https://github.com/shooterli/torchtitan-rl-lab#smoke-test)

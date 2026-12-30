@@ -40,7 +40,8 @@ class Mean(float):
         return sum(values) / len(values)
 
 
-def load(root, *, revision=REV, blobs=BLOBS, methods=METHODS, bindings=None):
+def load(root, *, revision=REV, blobs=BLOBS, methods=METHODS, bindings=None,
+         types=TYPES):
     # Replace nonessential logging, metric containers and request payload types.
     metrics = NS(Mean=Mean, Max=float, NoReduce=float, Metric=lambda key, value: (key, value))
     scope = dict(asyncio=asyncio, np=np, enum=enum, dataclass=dataclass, field=field,
@@ -59,7 +60,7 @@ def load(root, *, revision=REV, blobs=BLOBS, methods=METHODS, bindings=None):
             raise ValueError(f"unexpected Git blob for {path}")
         nodes = [ast.parse("from __future__ import annotations").body[0]]
         for node in ast.parse(data, filename=url).body:
-            if getattr(node, "name", None) in TYPES | {"compute_policy_age_metrics", "_fail_loads"}:
+            if getattr(node, "name", None) in types | {"compute_policy_age_metrics", "_fail_loads"}:
                 nodes.append(node)
             elif isinstance(node, ast.ClassDef) and node.name in methods:
                 nodes.extend(n for n in node.body if getattr(n, "name", None) in methods[node.name])
