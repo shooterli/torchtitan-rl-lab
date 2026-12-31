@@ -398,3 +398,10 @@ The patch targets public TorchTitan source. See the [upstream license](https://g
 - Added a [first-batch walkthrough](docs/batch-window.md) and [work buffer replay](check_batch_window.py). With two trainable groups required, widening the window from two to four IDs advanced readiness from tick 21 to 14 in the example. Filtering group 2 moved readiness to 18.
 - The formula matched group IDs, order and virtual times in 45,927 grid replays and 10 examples. Online and offline runs agreed, and an altered source failed verification. The pinned buffer methods ran locally with synthetic arrivals, filtering and batch counting. No packing, GPU training or throughput measurement ran.
 - Next, refill freed slots after filtering and check which replacement groups can enter the first batch before a straggler finishes.
+
+### 2026-12-31
+
+- Reviewed the open [on-policy distillation proposal #6807](https://github.com/pytorch/torchtitan/pull/6807) and [Inkling 2 generation proposal #6944](https://github.com/pytorch/torchtitan/pull/6944). At main `64072d24`, the controller and work buffer blobs match `c440e982`. The batch builder moved a docstring without changing the trainable group threshold. Latest release remains v0.5.0.
+- Added a [slot refill walkthrough](docs/batch-refill.md) and [CPU replay](check_batch_window.py) with `--refill`. With six slots, two trainable groups per batch and one empty group, a four-ID window excluded every replacement from the first batch. With a six-ID window, 63 replacements joined and 60 advanced readiness in the grid.
+- Checked 43,740 comparisons against 21,870 no-refill baselines and 12 examples. Online and offline runs agreed. The original 45,927 cases passed. The pinned work buffer ran with virtual arrivals and synthetic filtering. No GPU, packing or training throughput was measured.
+- Next, introduce a second empty group and test how repeated releases change which replacement can enter the first batch.
