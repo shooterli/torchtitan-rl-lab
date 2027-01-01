@@ -405,3 +405,10 @@ The patch targets public TorchTitan source. See the [upstream license](https://g
 - Added a [slot refill walkthrough](docs/batch-refill.md) and [CPU replay](check_batch_window.py) with `--refill`. With six slots, two trainable groups per batch and one empty group, a four-ID window excluded every replacement from the first batch. With a six-ID window, 63 replacements joined and 60 advanced readiness in the grid.
 - Checked 43,740 comparisons against 21,870 no-refill baselines and 12 examples. Online and offline runs agreed. The original 45,927 cases passed. The pinned work buffer ran with virtual arrivals and synthetic filtering. No GPU, packing or training throughput was measured.
 - Next, introduce a second empty group and test how repeated releases change which replacement can enter the first batch.
+
+### 2027-01-01
+
+- Reviewed [issue #7046](https://github.com/pytorch/torchtitan/issues/7046) and open [PR #7047](https://github.com/pytorch/torchtitan/pull/7047). The latest release remains v0.5.0. Prioritized the new filtering issue before modeling a second slot refill.
+- Added a [zero-advantage metric guide](docs/zero-advantage.md) and [CPU replay](check_zero_advantage.py). In 8,000 paired inputs, the numerator or denominator changed in 2,168 between main `ace930cc` and proposal `2079130a`. In 3,904 inputs the proposal's counts differed from an independent recount after the later length filter. The proposal measures survival at the sample builder.
+- Online and offline runs agreed. A modified source was rejected. The replay used synthetic rollouts and pinned filtering and metric methods, stopping before tensor packing. No GPU or training performance was measured.
+- Next, drive two consecutive slot refills with groups emptied at different filters and compare readiness with the metric records carried forward.
