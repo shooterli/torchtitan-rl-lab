@@ -43,9 +43,9 @@ def predict(times, size, window, filtered):
     return sorted(eligible)[:size]
 
 
-async def run_buffer(api, times, size, window, filtered, refill_delay=None):
-    """Stop after the first batch. At most one initial group can be empty."""
-    assert refill_delay is None or refill_delay > 0
+async def drive(api, times, size, window, consume, delays):
+    """Consume completed IDs until the batch fills, refilling in release order."""
+    assert all(delay > 0 for delay in delays)
     buf = api.RolloutGroupWorkBuffer(None, max_active_rollout_groups=len(times),
                                     window_size=window)
     buf._condition = VirtualCondition()
@@ -55,7 +55,7 @@ async def run_buffer(api, times, size, window, filtered, refill_delay=None):
         work = await buf.claim_next()
         assert work.group_id == i
     batch = []
-    released = None
+    releases = []
     events = [(finish, i) for i, finish in enumerate(times)]
     heapq.heapify(events)
     while events:
@@ -68,25 +68,33 @@ async def run_buffer(api, times, size, window, filtered, refill_delay=None):
                 group = await buf.take_finalized()
             except AwaitCompletion:
                 break
-            if group.group_id == filtered:
-                assert released is None and not buf._has_active_slot_available()
-                released = tick
+            if not consume(group.group_id):
+                index = len(releases)
+                assert buf._has_active_slot_available() == (index > len(delays))
+                releases.append((tick, group.group_id))
                 await buf.release_active_groups(1, reason="untrainable_group")
-                if refill_delay is not None:
+                if index < len(delays):
                     available = await buf.wait_for_slot()
                     assert available
-                    new_id = len(times)
+                    new_id = len(times) + index
                     await buf.add_work(api.RolloutGroupWork(group_id=new_id, sample=None))
                     replacement = await buf.claim_next()
                     assert replacement.group_id == new_id
-                    heapq.heappush(events, (tick + refill_delay, new_id))
+                    heapq.heappush(events, (tick + delays[index], new_id))
             else:
                 batch.append((tick, group.group_id))
         if len(batch) == size:
-            unfilled = released is not None and refill_delay is None
-            assert buf._active_rollout_groups == len(times) - int(unfilled)
-            return batch, released
+            unfilled = max(0, len(releases) - len(delays))
+            assert buf._active_rollout_groups == len(times) - unfilled
+            return batch, releases
     raise AssertionError("ran out of groups before the batch was ready")
+
+
+async def run_buffer(api, times, size, window, filtered, refill_delay=None):
+    delays = () if refill_delay is None else (refill_delay,)
+    batch, releases = await drive(api, times, size, window, lambda i: i != filtered, delays)
+    assert len(releases) <= 1
+    return batch, releases[0][0] if releases else None
 
 
 async def replay(api, times, size, window, filtered):

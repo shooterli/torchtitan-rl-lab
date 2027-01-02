@@ -52,5 +52,6 @@ handbook: true
 | [已有两组结果，为什么还凑不齐一个 batch？](batch-window.md) | 用窗口位置和可训练组数复算首批就绪时间。 |
 | [空组释放槽位后，补进来的组能赶上首批吗？](batch-refill.md) | 区分槽位释放、窗口可取和首批提前，复算一次补入的收益。 |
 | [样本被过滤后，零优势比例的分母是谁？](zero-advantage.md) | 对照主线和 PR #7047，核对 zero_advantage_frac 在两次过滤后的计数。 |
+| [连续两个空组，为什么第二个补入组反而先进入首批？](double-refill.md) | 对照窗口宽度，检查补入顺序、训练样本和随批指标。 |
 
 手册以 [TorchTitan v0.4.0](https://github.com/pytorch/torchtitan/blob/v0.4.0/torchtitan/rl/README.md) 为基线，后续改动在各篇中标注版本。现有结果来自源码核对、CPU 模拟和合成日志，GPU 实测待完成。 [实验代码和运行方法](https://github.com/shooterli/torchtitan-rl-lab#smoke-test)

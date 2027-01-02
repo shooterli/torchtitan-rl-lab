@@ -39,8 +39,9 @@ def load(root, name):
                "_select_rollouts_to_train", "_has_valid_loss_token"},
         methods={"TrainingSampleBuilder": {"build_from_group", "rollout_to_training_samples"},
                  "TrainingBatchBuilder": {"add_training_samples", "num_tokens_to_pack",
-                                          "_record_untrainable_groups"}},
+                                          "_record_untrainable_groups", "_take_groups"}},
         bindings=dict(m=metrics, Counter=Counter, math=math, statistics=statistics,
+                      _MAX_CONSECUTIVE_UNTRAINABLE_BATCHES=10,
                       replace=replace, logger=NS(warning=lambda *args: None),
                       round_up=lambda n, multiple: (n + multiple - 1) // multiple * multiple),
     )
